@@ -1,0 +1,404 @@
+* {
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #15202B;
+    color: #FFFFFF;
+    font-family: 'Roboto', sans-serif;
+    scroll-behavior: smooth;
+    width: 100%; /* Sayfanın tam genişlikte olmasını sağla */
+    overflow-x: hidden; /* Yatay kaydırma çubuğu engellenir */
+}
+
+a,
+li {
+    text-decoration: none;
+    list-style: none;
+    color: white;
+}
+
+li:hover {
+    color: #245688;
+    background-color: #245688;
+    opacity: 0.9;
+    border-radius: 30px;
+    width: 200px;
+    cursor: pointer;
+    text-align: center;
+}
+
+/* Sabit Düğme */
+#fixedarrow {
+    position: fixed;
+    bottom: 10px;
+    right: 20px;
+    border: 1px solid #9B9DA0;
+    border-radius: 50%;
+    padding: 15px;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+/* İkonlar */
+#twittericon {
+    color: white;
+    font-size: 25px;
+    margin-left: 75px;
+}
+
+#twittericon:hover {
+    color: royalblue;
+}
+
+#icons {
+    margin-right: 10px;
+    font-size: 25px;
+}
+
+/* Sol Dikey Menü */
+.leftverticalmenu {
+    height: 100vh;
+    width: 250px; /* Sol menü genişliğini daralt */
+    line-height: 60px;
+    font-size: 20px;
+    border-right: 1px solid #9B9DA0;
+    position: fixed;
+    text-align: left;
+    background-color: #192734; /* Menüyü daha belirgin yap */
+}
+
+ul {
+    margin: 20px auto;
+    width: 70%;
+}
+
+/* Profil ve Çerçeve */
+.profileimage {
+    border-radius: 50%;
+    border: 2px solid #2B2BEF;
+    width: 25px;
+    margin-right: 10px;
+    margin-bottom: -5px;
+}
+
+figure {
+    float: left; /* Çerçeveyi sola hizalar */
+    clear: both; /* Diğer elemanlarla çakışmayı önler */
+}
+
+.middlecontainer {
+    margin-left: 150px; /* Sol taraftan daha fazla alan aç */
+    width: calc(100% - 170px); /* Sağdan ve soldan boşluk bırak, container'ı genişlet */
+    padding: 20px;
+}
+
+figure:hover {
+    opacity: 0.9;
+}
+
+/* Orta Konteyner */
+.flexcontainer {
+    margin-left: 250px; /* Sol menü genişliğine göre ayarlandı */
+    margin-right: 350px; /* Sağ menü genişliğine uygun olarak hizala */
+    gap: 20px;
+    justify-content: flex-start; /* Öğeleri sola hizala */
+}
+
+
+#fa-arrow-left {
+    color: blue;
+    filter: brightness(70%);
+    font-size: 20px;
+    margin: 10px 20px;
+    cursor: pointer;
+}
+
+span {
+    filter: brightness(50%);
+}
+
+/* Profil Resmi ve Biyografi */
+#headerimage {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+}
+
+#profilepic {
+    border-radius: 50%;
+    width: 130px;
+    height: 130px;
+    float: left; /* Profil resmini sola hizalar */
+    margin: 20px;
+    border: 4px solid #15202B;
+}
+
+/* Profil Biyografisi */
+.bio {
+    margin-top: 20px;
+    margin-left: 160px; /* Profil resmini dikkate alarak uygun bir mesafe bırak */
+    line-height: 24px;
+    font-size: 15px;
+    width: 70%; /* Biyografi alanının genişliğini artır */
+    max-width: 700px; /* Maksimum genişlik ekleyerek alanın aşmasını engelle */
+}
+
+.headsec {
+    display: flex;
+    align-items: center;
+    margin-top: 10px;
+}
+
+.handle {
+    line-height: 19px;
+    margin-bottom: 10px;
+}
+
+.followers {
+    margin-right: 15px;
+}
+
+.nawa {
+    display: flex;
+}
+
+/* Tweet Kartları */
+.tweet {
+    border: 1px solid #e1e8ed;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+    background-color: #FFFFFF;
+    color: #14171A;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    width: 100%; /* Tweet'lerin genişliği container ile uyumlu olsun */
+    max-width: 900px; /* İsteğe göre genişlik sınırı */
+    margin-left: -100px; /* Sol tarafa doğru genişlet */
+}
+
+.tweet-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.profile-image {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.tweet p {
+    font-size: 14px;
+    margin-bottom: 10px;
+    line-height: 1.6;
+}
+
+.tweet-actions {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+    font-size: 16px;
+    color: #657786;
+}
+
+.tweet-actions i {
+    cursor: pointer;
+    padding: 5px;
+    transition: color 0.3s ease;
+}
+
+.tweet-actions i:hover {
+    color: #1DA1F2;
+}
+
+/* Sağ Dikey Menü */
+.searchbar {
+    display: inline-flex;
+    margin: 0; /* Yukarı boşluğu kaldır */
+    border: 1px solid #9B9DA0;
+    padding: 13px;
+    border-radius: 20px;
+    width: 350px;
+    position: absolute;
+    right: 20px; /* Sağ kenara hizala */
+    top: 10px; /* En üstte hizala */
+}
+
+#searchbox {
+    border: none;
+    background-color: transparent;
+    color: #9B9DA0;
+    width: 100%; /* Arama kutusunu genişlet */
+}
+
+/* Arama Butonu İkonu */
+.searchicon {
+    color: royalblue;
+    cursor: pointer;
+}
+
+/* Trendler */
+.nigeriatrends {
+    margin: 30px 0 0 25px;
+    width: 300px;
+    border: 1px solid #9B9DA0;
+    border-radius: 10px;
+    padding: 10px 0;
+}
+
+.headertrends {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid #9B9DA0;
+    padding: 10px;
+}
+
+.trenditem {
+    border-bottom: 1px solid #9B9DA0;
+    padding: 10px;
+    line-height: 22px;
+}
+
+.hashtag {
+    font-weight: bolder;
+}
+
+/* 1. Üst Menü (Sticky Navbar) */
+.topnavbar {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    background-color: #192734;
+    color: white;
+    padding: 10px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    z-index: 1000; /* Her şeyin üstünde kalsın */
+}
+
+.topnavbar .logo {
+    font-size: 20px;
+    font-weight: bold;
+    color: #1DA1F2;
+    cursor: pointer;
+}
+
+.topnavbar .searchbar {
+    position: static; /* Sağdan ve üstten sabitlemeyi kaldır */
+    margin: 0; /* Ekstra boşluk kaldırıldı */
+    border: 1px solid #9B9DA0;
+    border-radius: 20px;
+    padding: 8px;
+    background-color: #15202B;
+    color: #9B9DA0;
+    display: flex;
+    align-items: center;
+}
+
+.topnavbar .searchicon {
+    color: royalblue;
+    font-size: 20px;
+}
+
+.topnavbar .searchbar input {
+    background: none;
+    border: none;
+    color: white;
+    padding: 5px;
+    width: 200px;
+}
+
+.topnavbar .searchbar input:focus {
+    outline: none;
+}
+
+/* 2. Profil Kartı - Sağ Üst */
+.profile-card {
+    position: fixed;
+    top: 60px;
+    right: 20px;
+    width: 300px;
+    background-color: #15202B;
+    border: 1px solid #9B9DA0;
+    border-radius: 10px;
+    padding: 20px;
+    color: white;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+    z-index: 999;
+}
+
+.profile-card img {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    margin-right: 10px;
+}
+
+.profile-card h4 {
+    font-size: 18px;
+    margin-bottom: 5px;
+}
+
+.profile-card p {
+    font-size: 14px;
+    color: #9B9DA0;
+}
+
+/* 3. "Geri Dön" Butonu */
+#backbutton {
+    position: fixed;
+    top: 10px;
+    left: 20px;
+    background-color: royalblue;
+    color: white;
+    border: none;
+    border-radius: 20px;
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+    z-index: 1000;
+}
+
+#backbutton:hover {
+    background-color: #0056b3;
+}
+
+/* 4. Trendler - Sağ Menü */
+.trends {
+    position: fixed;
+    top: 130px;
+    right: 20px;
+    width: 300px;
+    background-color: #192734;
+    border: 1px solid #9B9DA0;
+    border-radius: 10px;
+    padding: 10px;
+    color: white;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.trends .trend-item {
+    padding: 10px;
+    border-bottom: 1px solid #9B9DA0;
+    cursor: pointer;
+}
+
+.trends .trend-item:hover {
+    background-color: #245688;
+}
+
+.trends .trend-item:last-child {
+    border-bottom: none;
+}

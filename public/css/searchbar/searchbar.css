@@ -1,0 +1,90 @@
+.searchbar {
+    width: 100%;
+    max-width: 400px; /* Arama kutusunun genişliğini sınırlıyoruz */
+    display: flex;
+    justify-content: center; /* Ortalamayı sağlıyoruz */
+    align-items: center;
+    margin-top: 10px; /* Üstten biraz boşluk */
+    position: relative;
+    background-color: rgba(255, 255, 255, 0); /* Şeffaf arka plan */
+    margin-left: auto; /* Sol boşluk otomatik */
+    margin-right: auto; /* Sağ boşluk otomatik */
+}
+
+/* Arama kutusunun genel stilini belirliyoruz */
+#searchbox {
+    width: 100%;
+    padding: 10px;
+    font-size: 16px;
+    border: none; /* Gereksiz çizgiyi kaldırdık */
+    outline: none; /* Focus olduğunda çizgi gelmesini engelliyoruz */
+    border-radius: 30px;
+    transition: all 0.3s ease;
+    font-family: 'Roboto', sans-serif;
+    background-color: rgba(255, 255, 255, 0); /* Şeffaf arka plan */
+    box-sizing: border-box;
+    padding-left: 30px; /* Sol tarafta ikon için boşluk */
+}
+
+/* Focus olduğunda box-shadow ekliyoruz ama border yok */
+#searchbox:focus {
+    box-shadow: 0 0 0 2px rgba(29, 161, 242, 0.5); /* Focus olduğunda mavi bir kenarlık */
+}
+
+/* Arama ikonunun yerini ayarlıyoruz */
+.searchicon {
+    position: absolute;
+    left: 10px; /* Sol tarafa yerleştiriyoruz */
+    font-size: 18px;
+    color: #888; /* İkonun rengini gri yapıyoruz */
+    pointer-events: none; /* İkonun üzerine tıklanmasını engelliyoruz */
+}
+
+/* Arama kutusunun input alanına ikon ekliyoruz */
+#searchbox {
+    padding-left: 30px; /* Sol tarafta ikon için boşluk */
+}
+
+/* Arama sonuçları kutusunun stilini belirliyoruz */
+.search-results {
+    width: 100%;
+    max-width: 400px;
+    max-height: 200px;
+    overflow-y: auto;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    background-color: rgba(255, 255, 255, 0); /* Şeffaf arka plan */
+    position: absolute;
+    top: 100%; /* Arama kutusunun hemen altına yerleştiriyoruz */
+    left: 0; /* Sol kenar hizalama */
+    display: none;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    z-index: 10;
+    box-sizing: border-box;
+}
+
+/* Sonuçlar görünür hale geldiğinde */
+.search-results.show {
+    display: block;
+}
+
+/* Arama sonuçlarının öğeleri */
+.search-results div {
+    padding: 10px;
+    cursor: pointer;
+    color: #333;
+    font-size: 16px;
+}
+
+/* Sonuçlar üzerine gelindiğinde renk değişiyor */
+.search-results div:hover {
+    background-color: #f5f5f5;
+}
+
+.search-profile-image {
+    width: 30px;  /* Set the desired size of the profile image */
+    height: 30px; /* Keep the width and height equal to maintain the circular shape */
+    border-radius: 50%; /* Make it round */
+    margin-right: 10px; /* Adds space between the image and the name */
+    object-fit: cover; /* Ensures the image fits within the circle without distortion */
+}

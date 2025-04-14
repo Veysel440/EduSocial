@@ -1,0 +1,171 @@
+/* Genel Ayarlar */
+body {
+    font-family: 'Roboto', sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f4f4f4;
+    display: flex;
+}
+
+/* Sol Dikey Menü */
+.leftverticalmenu {
+    width: 220px;
+    background-color: #2d2d2d;
+    height: 100vh;
+    position: fixed;
+    padding-top: 20px;
+}
+
+.leftverticalmenu ul {
+    list-style: none;
+    padding: 0;
+}
+
+.leftverticalmenu ul li {
+    padding: 15px;
+    text-align: left;
+}
+
+.leftverticalmenu ul li a {
+    color: white;
+    text-decoration: none;
+    font-size: 16px;
+}
+
+.leftverticalmenu ul li a:hover {
+    background-color: #444;
+}
+
+/* Ana Konteyner */
+.flexcontainer {
+    margin-left: 220px;
+    display: flex;
+    justify-content: space-between;
+    gap: 30px;
+    padding: 30px;
+    width: calc(100% - 220px);
+}
+
+/* Sol Kısım - Mesaj Gönderme */
+.left-side {
+    width: 45%; /* Sol taraf genişliği */
+    background-color: #fff;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.left-side h3 {
+    font-size: 22px;
+    color: #333;
+    margin-bottom: 20px;
+}
+
+.left-side .form-group {
+    margin-bottom: 20px;
+}
+
+.left-side .form-group label {
+    font-size: 14px;
+    color: #555;
+    margin-bottom: 5px;
+    display: block;
+}
+
+.left-side .form-group input,
+.left-side .form-group textarea {
+    width: 100%;
+    padding: 10px;
+    font-size: 16px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    background-color: #f9f9f9;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+}
+
+.left-side .form-group input:focus,
+.left-side .form-group textarea:focus {
+    outline: none;
+    border-color: #007bff;
+    background-color: #fff;
+}
+
+.left-side .form-group textarea {
+    height: 150px;
+    resize: vertical;
+}
+
+.left-side button {
+    padding: 12px 20px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.left-side button:hover {
+    background-color: #0056b3;
+}
+
+/* Sağ Kısım - Gelen Mesajlar */
+.right-side {
+    width: 50%; /* Sağ taraf genişlik */
+    background-color: #fff;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.right-side h3 {
+    font-size: 22px;
+    color: #333;
+    margin-bottom: 20px;
+}
+
+.message-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    padding: 15px;
+    background-color: #f9f9f9;
+    border-radius: 10px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    transition: background-color 0.3s ease;
+}
+
+.message-card:hover {
+    background-color: #e8f4ff;
+}
+
+.message-card .profile-pic {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #007bff;
+}
+
+.message-card .message-details {
+    flex: 1;
+}
+
+.message-card .message-details h4 {
+    font-size: 16px;
+    color: #333;
+    margin: 0;
+    font-weight: bold;
+}
+
+.message-card .message-details p {
+    font-size: 14px;
+    color: #555;
+    margin: 5px 0 0 0;
+    line-height: 1.4;
+}

@@ -1,0 +1,135 @@
+/* Share Panel */
+#sharePanel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background-color: rgba(0, 0, 0, 0.5); /* Yarı şeffaf siyah */
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    overflow: auto; /* İçeriğin taşmaması için eklenmiş */
+}
+
+/* Form */
+#sharePanel form {
+    background-color: #fff; /* Beyaz içerik arka planı */
+    padding: 30px;
+    border-radius: 15px;
+    width: 80%;
+    max-width: 500px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    text-align: left;
+    overflow: hidden; /* Taşma engelleme */
+}
+
+/* Label */
+#sharePanel form label {
+    font-weight: bold;
+    display: block;
+    font-size: 14px;
+    color: #333;
+    margin: 15px 0 5px;
+}
+
+/* Input ve Textarea */
+#sharePanel form input[type="file"],
+#sharePanel form textarea {
+    width: 100%;
+    padding: 12px;
+    margin-top: 5px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+    background-color: #fff;
+    transition: border-color 0.3s ease;
+}
+
+/* Focus Durumu */
+#sharePanel form input[type="file"]:focus,
+#sharePanel form textarea:focus {
+    border-color: #1DA1F2;
+    outline: none;
+}
+
+/* Textarea Özellikleri */
+#sharePanel form textarea {
+    height: 120px;
+    resize: none;
+}
+
+/* Profil Bilgileri */
+#sharePanel form .profile-container {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+    gap: 15px;
+    justify-content: flex-start;
+}
+
+/* Profil Fotoğrafı */
+#sharePanel form .profile-container img {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #1DA1F2;
+}
+
+/* Profil Adı */
+#sharePanel form .profile-container span {
+    font-size: 16px;
+    font-weight: bold;
+    color: #333;
+}
+
+/* Button Container */
+#sharePanel form .buttons {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 30px;
+}
+
+/* Button */
+#sharePanel form .buttons button {
+    padding: 12px 25px;
+    font-size: 14px;
+    background-color: #1DA1F2;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+    text-transform: uppercase;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+#sharePanel form .buttons button:hover {
+    background-color: #0d8dd7;
+    transform: scale(1.05);
+}
+
+/* Button Active */
+#sharePanel form .buttons button:active {
+    transform: scale(0.98);
+}
+
+/* Close Button */
+.close-button {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    font-size: 20px;
+    color: white;
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+    z-index: 1001;
+}
+
+/* Close Button Hover */
+.close-button:hover {
+    color: #1DA1F2;
+}

@@ -2,65 +2,48 @@
 
 namespace App\Providers;
 
-use App\Contracts\AdminCommentServiceInterface;
-use App\Contracts\CommentServiceInterface;
-use App\Contracts\ImageUploadServiceInterface;
-use App\Contracts\LikeInterface;
-use App\Contracts\LikeServiceInterface;
-use App\Contracts\MessageServiceInterface;
-use App\Contracts\NotificationInterface;
-use App\Contracts\NotificationServiceInterface;
-use App\Contracts\PostBookmarkServiceInterface;
-use App\Contracts\PostDeleteServiceInterface;
-use App\Contracts\PostLikeServiceInterface;
-use App\Contracts\PostServiceInterface;
-use App\Contracts\PostStoreServiceInterface;
-use App\Contracts\PostUpdateServiceInterface;
-use App\Contracts\ProfileServiceInterface;
-use App\Contracts\UserServiceInterface;
-use App\Services\AdminCommentService;
-use App\Services\CommentService;
-use App\Services\ImageUploadService;
-use App\Services\LikeService;
-use App\Services\LikService;
-use App\Services\MessageService;
-use App\Services\NoticeService;
-use App\Services\NotificationService;
-use App\Services\PostBookmarkService;
-use App\Services\PostDeleteService;
-use App\Services\PostLikeService;
-use App\Services\PostService;
-use App\Services\PostStoreService;
-use App\Services\PostUpdateService;
-use App\Services\ProfileService;
-use App\Services\UserService;
+use App\Enums\StaffRole;
+use App\Models\User;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
-
-    public function register(): void
-    {
-        $this->app->bind(UserServiceInterface::class, UserService::class);
-        $this->app->bind(ImageUploadServiceInterface::class, ImageUploadService::class);
-        $this->app->bind(ProfileServiceInterface::class, ProfileService::class);
-        $this->app->bind(PostStoreServiceInterface::class, PostStoreService::class);
-        $this->app->bind(PostUpdateServiceInterface::class, PostUpdateService::class);
-        $this->app->bind(PostDeleteServiceInterface::class, PostDeleteService::class);
-        $this->app->bind(PostLikeServiceInterface::class, PostLikeService::class);
-        $this->app->bind(PostBookmarkServiceInterface::class, PostBookmarkService::class);
-        $this->app->bind(NotificationServiceInterface::class, NotificationService::class);
-        $this->app->bind(CommentServiceInterface::class, CommentService::class);
-        $this->app->bind(MessageServiceInterface::class, MessageService::class);
-        $this->app->bind(AdminCommentServiceInterface::class, AdminCommentService::class);
-        $this->app->bind(LikeServiceInterface::class, LikeService::class);
-        $this->app->bind(PostServiceInterface::class, PostService::class);
-        $this->app->bind(LikeInterface::class, LikService::class);
-        $this->app->bind(NotificationInterface::class, NoticeService::class);
-    }
+    public function register(): void {}
 
     public function boot(): void
     {
-        //
+        // Geliştirmede N+1 ve tanımsız kolon hatalarını hemen yakala.
+        Model::shouldBeStrict(! $this->app->isProduction());
+
+        $this->defineGates();
+        $this->defineRateLimits();
+    }
+
+    /**
+     * Adlandırılmış yetenekler. `Gate::before` bilerek yok: yönetici olmak Policy'leri ve çocuk güvenliği
+     * kurallarını otomatik aşmaz (M08). Spatie'ye geçildiğinde bu adlar aynen korunur.
+     */
+    private function defineGates(): void
+    {
+        Gate::define('access-admin', fn (User $user) => $user->isStaff());
+        Gate::define('moderate-content', fn (User $user) => $user->isStaff());
+        Gate::define('manage-users', fn (User $user) => $user->staff_role === StaffRole::Admin);
+    }
+
+    private function defineRateLimits(): void
+    {
+        $key = fn (Request $request) => $request->user()?->id ?: $request->ip();
+
+        // Gönderi, yorum ve mesaj yazımı
+        RateLimiter::for('writes', fn (Request $request) => Limit::perMinute(20)->by($key($request)));
+        // Beğeni ve yer imi (iyimser arayüz hızlı tıklamaları da kaldırır)
+        RateLimiter::for('reactions', fn (Request $request) => Limit::perMinute(120)->by($key($request)));
+        // Kişi arama
+        RateLimiter::for('search', fn (Request $request) => Limit::perMinute(60)->by($key($request)));
     }
 }

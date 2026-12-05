@@ -9,9 +9,9 @@ use Illuminate\Auth\Access\Response;
 /**
  * Mesajlaşmanın tek kural noktası (M27). HTTP ucu, kişi arama ve gelecekte WebSocket kanalı bu kuralı kullanır.
  *
- * Bu sprintte yaş verisi henüz yok: öğrenci hesabı reşit olmayan kabul edilir ve öğrenci olmayan hesaplarla
- * (veli, mezun, eğitimci) bire bir mesajlaşamaz. Veli–öğrenci bağı (guardian_links) ve yaş kategorisi
- * sonraki sprintte geldiğinde doğrulanmış veli–kendi çocuğu izni buraya eklenir.
+ * Yaş verisi henüz yok: öğrenci hesabı reşit olmayan kabul edilir ve öğrenci olmayan hesaplarla
+ * (veli, mezun, eğitimci) bire bir mesajlaşamaz. Tek istisna okulca onaylanmış veli–kendi çocuğu bağıdır (M44).
+ * Engelleme bu istisnadan önce gelir: çocuk velisini engellerse mesaj kapanır.
  */
 class MessagePolicy
 {
@@ -29,7 +29,7 @@ class MessagePolicy
         $senderIsStudent = $sender->hasAudienceRole(AudienceRole::Student);
         $recipientIsStudent = $recipient->hasAudienceRole(AudienceRole::Student);
 
-        if ($senderIsStudent !== $recipientIsStudent) {
+        if ($senderIsStudent !== $recipientIsStudent && ! $sender->hasVerifiedFamilyLinkWith($recipient)) {
             return Response::deny('Öğrenci hesapları yalnızca diğer öğrencilerle mesajlaşabilir. Eğitim iletişimi topluluk kanallarından yürür.');
         }
 

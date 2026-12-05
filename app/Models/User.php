@@ -135,6 +135,36 @@ class User extends Authenticatable
         return DB::table('user_blocks')->where('blocker_id', $this->id)->where('blocked_id', $other->id)->exists();
     }
 
+    /**
+     * Veli olarak kurduğu bağlar (çocukları).
+     *
+     * @return HasMany<GuardianLink, $this>
+     */
+    public function childLinks(): HasMany
+    {
+        return $this->hasMany(GuardianLink::class, 'guardian_id');
+    }
+
+    /**
+     * Öğrenci olarak velileriyle bağları.
+     *
+     * @return HasMany<GuardianLink, $this>
+     */
+    public function guardianLinks(): HasMany
+    {
+        return $this->hasMany(GuardianLink::class, 'student_id');
+    }
+
+    /** İki kişi arasında okulca onaylanmış veli–çocuk bağı var mı (yön fark etmez)? */
+    public function hasVerifiedFamilyLinkWith(User $other): bool
+    {
+        return GuardianLink::query()->active()
+            ->where(fn ($q) => $q
+                ->where(fn ($q) => $q->where('guardian_id', $this->id)->where('student_id', $other->id))
+                ->orWhere(fn ($q) => $q->where('guardian_id', $other->id)->where('student_id', $this->id)))
+            ->exists();
+    }
+
     public function isSuspended(): bool
     {
         return $this->suspended_at !== null;

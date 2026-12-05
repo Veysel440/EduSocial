@@ -5,6 +5,7 @@ use App\Http\Controllers\BookmarkController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\DesignController;
 use App\Http\Controllers\ExploreController;
+use App\Http\Controllers\FamilyController;
 use App\Http\Controllers\FeedController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\NotificationController;
@@ -49,6 +50,11 @@ Route::middleware('auth')->group(function () {
         Route::put('/profil/{user}/engel', 'store')->name('blocks.store');
         Route::delete('/profil/{user}/engel', 'destroy')->name('blocks.destroy');
     });
+
+    Route::get('/aile', [FamilyController::class, 'index'])->name('family.index');
+    Route::post('/aile/davet', [FamilyController::class, 'invite'])->middleware('throttle:writes')->name('family.invite');
+    Route::post('/aile/baglan', [FamilyController::class, 'redeem'])->middleware('throttle:guardian-code')->name('family.redeem');
+    Route::delete('/aile/{link}', [FamilyController::class, 'destroy'])->name('family.destroy');
 
     Route::get('/bildirimler', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/bildirimler/okundu', [NotificationController::class, 'readAll'])->name('notifications.read-all');

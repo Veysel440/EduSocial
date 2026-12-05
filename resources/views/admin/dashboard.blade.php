@@ -10,6 +10,14 @@
         </a>
     @endif
 
+    @if ($stats['pendingFamily'] > 0 && auth()->user()->can('manage-users'))
+        <a href="{{ route('admin.family.index') }}" class="mb-5 flex items-center gap-3 rounded-[var(--radius-card)] border border-rule bg-brand-soft px-5 py-4 shadow-page">
+            <x-ui.icon name="users" :size="20" />
+            <span class="flex-1 text-[15px]"><strong>{{ $stats['pendingFamily'] }} aile bağı</strong> okul onayı bekliyor</span>
+            <span class="text-[14px] font-semibold">İncele</span><x-ui.icon name="arrow-right" :size="18" />
+        </a>
+    @endif
+
     <dl class="grid grid-cols-2 gap-3 lg:grid-cols-4">
         @foreach ([['Kullanıcı', $stats['users'], 'users'], ['Gönderi', $stats['posts'], 'pencil'], ['Yorum', $stats['comments'], 'comment'], ['Doğrulama bekleyen', $stats['pendingEducators'], 'shield']] as [$label, $value, $icon])
             <div class="rounded-[var(--radius-card)] border border-rule bg-surface p-5 shadow-page">

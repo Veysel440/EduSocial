@@ -24,6 +24,9 @@
                 <x-layouts.nav-item :href="route('notifications.index')" icon="bell" :active="request()->routeIs('notifications.*')" :badge="$unread ?: null">Bildirimler</x-layouts.nav-item>
                 <x-layouts.nav-item :href="route('messages.index')" icon="mail" :active="request()->routeIs('messages.*')" :badge="$unreadMessages ?: null">Mesajlar</x-layouts.nav-item>
                 <x-layouts.nav-item :href="route('bookmarks')" icon="notebook" :active="request()->routeIs('bookmarks')">Defterim</x-layouts.nav-item>
+                @if ($me->hasAudienceRole(\App\Enums\AudienceRole::Student) || $me->hasAudienceRole(\App\Enums\AudienceRole::Parent))
+                    <x-layouts.nav-item :href="route('family.index')" icon="users" :active="request()->routeIs('family.*')">Aile</x-layouts.nav-item>
+                @endif
                 <x-layouts.nav-item :href="route('profile.show', $me)" icon="user" :active="request()->routeIs('profile.*')">Profilim</x-layouts.nav-item>
                 @can('access-admin')
                     <x-layouts.nav-item :href="route('admin.dashboard')" icon="shield" :active="request()->routeIs('admin.*')">Yönetim</x-layouts.nav-item>

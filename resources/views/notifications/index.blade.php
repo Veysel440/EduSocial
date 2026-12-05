@@ -24,6 +24,8 @@
                         'report_reviewed' => ['shield', (($d['outcome'] ?? '') === 'action_taken')
                             ? 'Bildirdiğin '.(\App\Enums\ReportSubject::tryFrom($d['reported'] ?? '')?->label() ?? 'içerik').' incelendi ve gerekli işlem yapıldı. Teşekkürler.'
                             : 'Bildirdiğin '.(\App\Enums\ReportSubject::tryFrom($d['reported'] ?? '')?->label() ?? 'içerik').' incelendi; topluluk kurallarına aykırı bulunmadı.'],
+                        'guardian_requested' => ['users', 'senin kodunla veli olarak bağlanmak istedi. Okul onaylayınca bağ etkinleşir; tanımıyorsan Aile sayfasından hemen kaldır.'],
+                        'guardian_approved' => ['users', 'ile aile bağınız okul tarafından onaylandı. Artık mesajlaşabilirsiniz.'],
                         default => ['bell', $d['text'] ?? 'Bildirim'],
                     };
                 @endphp

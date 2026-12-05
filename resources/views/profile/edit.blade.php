@@ -25,4 +25,11 @@
         <span class="flex-1"><strong class="font-semibold">Engellediğin kişiler</strong> <span class="block text-[13px] text-muted">Engeli buradan kaldırabilirsin.</span></span>
         <x-ui.icon name="arrow-right" :size="18" class="text-muted" />
     </a>
+    @if (auth()->user()->hasAudienceRole(\App\Enums\AudienceRole::Student) || auth()->user()->hasAudienceRole(\App\Enums\AudienceRole::Parent))
+        <a href="{{ route('family.index') }}" class="mt-3 flex items-center gap-3 rounded-[var(--radius-card)] border border-rule bg-surface px-5 py-4 text-[14.5px] shadow-page hover:bg-surface-sunk">
+            <x-ui.icon name="users" :size="18" class="text-muted" />
+            <span class="flex-1"><strong class="font-semibold">Aile bağları</strong> <span class="block text-[13px] text-muted">Veli davet kodu ve bağlı hesaplar.</span></span>
+            <x-ui.icon name="arrow-right" :size="18" class="text-muted" />
+        </a>
+    @endif
 </x-layouts.app>

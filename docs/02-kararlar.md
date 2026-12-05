@@ -72,6 +72,12 @@ Uygulama gerçek öğrencilere açılmadan önce bu konular yeniden değerlendir
 | M38 | Bildirene sonuç bildirilir; kararı veren moderatör ve bildiren kişi karşı tarafa açıklanmaz. Şikâyet anındaki metin (snapshot) kanıt olarak saklanır |
 | M39 | Askıya alınan hesap giriş yapamaz, açık oturumu bir sonraki istekte kapanır; personel ve kişinin kendisi askıya alınamaz. Askı mesajı yalnız parola doğruysa gösterilir |
 | M40 | Denetim kaydı (`audit_logs`) yalnız eklenir; model güncelleme ve silmeyi reddeder. Rol değişikliği (önce/sonra), personelin içerik kaldırması, vaka kararları, askı ve hesap silme kaydedilir; sahibin kendi silmesi kaydedilmez |
+| M41 | Veli–öğrenci bağı öğrencinin verdiği tek kullanımlık kodla başlar; veli öğrenciyi arayıp kendiliğinden istek gönderemez. Kod 72 saat geçerli, yeni kod eskisini geçersiz kılar |
+| M42 | Kod düz metin saklanmaz: uygulama anahtarıyla HMAC-SHA256. Karışan karakterler (0/O, 1/I/L) alfabede yok; kod biçimden bağımsız karşılaştırılır. Deneme kullanıcı başına dakikada 5, IP başına saatte 20 |
+| M43 | Kodla oluşan bağ hiçbir yetki açmaz; okul yönetimi (yalnız `manage-users`) kayıtlardan doğrulayıp onaylar. Moderatör kimlik bağı kuramaz |
+| M44 | Onaylı bağın tek etkisi o veli ile o öğrenci arasında bire bir mesajdır; veli çocuğun başka yazışmalarını, beğenilerini veya defterini görmez. Engelleme bağdan önce gelir |
+| M45 | Öğrenci velisini dahil iki taraf da bağı her an kaldırabilir: istismar durumunda çocuğun elinde bir çıkış olmalı. Öğrenciye her yeni bağ isteği bildirilir |
+| M46 | Bir öğrenciye en çok 4 veli bağlanır. İstek, onay, ret ve kaldırma denetim kaydına yazılır |
 
 ## Ölçülebilir kabul kriterleri (bu sprint)
 

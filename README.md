@@ -52,9 +52,9 @@ Herd kullanıyorsanız site `http://edusocial.test` adresinden de açılır.
 | --- | --- |
 | admin@edusocial.test | Yönetici + doğrulanmış eğitimci |
 | ogretmen@edusocial.test | Eğitimci (doğrulanmamış: duyuru paylaşamaz) |
-| ogrenci@edusocial.test | Öğrenci (yalnız öğrencilerle mesajlaşabilir) |
+| ogrenci@edusocial.test | Öğrenci Ece Kaya (öğrencilerle ve onaylı velisiyle mesajlaşabilir) |
 | mezun@edusocial.test | Mezun |
-| veli@edusocial.test | Veli |
+| veli@edusocial.test | Veli Ayşe Kaya (Ece'nin onaylı velisi) |
 
 ## Yetki modeli
 
@@ -70,6 +70,13 @@ Herd kullanıyorsanız site `http://edusocial.test` adresinden de açılır.
 - **Moderasyon kuyruğu** (`/yonetim/sikayetler`): şikâyetler içerik başına vakada toplanır; karar bildirenlere iletilir.
 - **Askıya alma** (yönetici): kullanıcı düzenleme ekranından veya kişi vakasından.
 - **Denetim kaydı** (`/yonetim/kayitlar`, yalnız yönetici): değiştirilemez; rol, kaldırma, karar ve askı eylemlerini tutar.
+
+## Aile bağı (veli–öğrenci)
+
+1. Öğrenci `/aile` sayfasında tek kullanımlık davet kodu oluşturur (72 saat geçerli, yalnız bir kez gösterilir, veritabanında HMAC olarak durur).
+2. Veli kendi veli hesabıyla `/aile` sayfasında kodu ve yakınlığını girer; bağ okul onayına düşer, öğrenciye bildirim gider. Kod denemesi dakikada 5 ile sınırlıdır.
+3. Yönetici `/yonetim/aile-baglari` ekranında onaylar veya reddeder. Onaylı bağ yalnız bu veli ile bu öğrenci arasında bire bir mesajı açar; engelleme yine önce gelir.
+4. Öğrenci, veli veya yönetici bağı her an kaldırabilir. Tüm adımlar denetim kaydına yazılır. Bir öğrenciye en çok 4 veli bağlanabilir.
 
 ## Kontroller
 

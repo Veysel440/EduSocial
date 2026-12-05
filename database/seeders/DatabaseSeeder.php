@@ -3,8 +3,10 @@
 namespace Database\Seeders;
 
 use App\Enums\AudienceRole;
+use App\Enums\GuardianRelation;
 use App\Enums\PostType;
 use App\Models\Comment;
+use App\Models\GuardianLink;
 use App\Models\Post;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -30,6 +32,12 @@ class DatabaseSeeder extends Seeder
         $mert = User::factory()->role(AudienceRole::Graduate)->create(['name' => 'Mert Aydın', 'email' => 'mezun@edusocial.test', 'class_or_department' => 'Bilgisayar Mühendisliği']);
         $ayse = User::factory()->role(AudienceRole::Parent)->create(['name' => 'Ayşe Kaya', 'email' => 'veli@edusocial.test']);
         $deniz = User::factory()->student()->create(['name' => 'Deniz Arslan', 'class_or_department' => '11-B']);
+
+        // Ayşe Kaya, Ece'nin okulca onaylanmış velisi: aralarında mesajlaşma açık.
+        (new GuardianLink)->forceFill([
+            'guardian_id' => $ayse->id, 'student_id' => $ece->id, 'relation' => GuardianRelation::Mother,
+            'verified_at' => now()->subDays(20), 'verified_by' => $elif->id,
+        ])->save();
 
         $items = [
             [$elif, PostType::Announcement, "Perşembe 15.00'te fizik çalışma grubumuz B-204'te. Geçen haftanın sorularını birlikte çözeceğiz; defterlerinizi getirin.", 3],

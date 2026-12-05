@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\ContentController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\GuardianLinkController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\CommentController;
@@ -22,6 +23,10 @@ Route::delete('/kullanicilar/{user}/askiya-al', [UserController::class, 'unsuspe
 
 Route::get('/sikayetler', [ReportController::class, 'index'])->name('reports.index');
 Route::post('/sikayetler/{type}/{id}/karar', [ReportController::class, 'decide'])->whereNumber('id')->name('reports.decide');
+Route::get('/aile-baglari', [GuardianLinkController::class, 'index'])->name('family.index');
+Route::put('/aile-baglari/{link}/onayla', [GuardianLinkController::class, 'approve'])->name('family.approve');
+Route::delete('/aile-baglari/{link}', [GuardianLinkController::class, 'destroy'])->name('family.destroy');
+
 Route::get('/kayitlar', AuditLogController::class)->name('audit');
 
 Route::get('/gonderiler', [ContentController::class, 'posts'])->name('posts.index');

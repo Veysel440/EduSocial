@@ -9,6 +9,10 @@
         'user.suspended' => 'Hesap askıya alındı',
         'user.unsuspended' => 'Askı kaldırıldı',
         'user.deleted' => 'Hesap silindi',
+        'guardian_link.requested' => 'Aile bağı istendi',
+        'guardian_link.approved' => 'Aile bağı onaylandı',
+        'guardian_link.rejected' => 'Aile bağı isteği reddedildi',
+        'guardian_link.removed' => 'Aile bağı kaldırıldı',
     ];
 @endphp
 <x-layouts.app title="Denetim kaydı" :wide="true">

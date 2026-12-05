@@ -36,6 +36,10 @@ class NotificationController extends Controller
             return redirect()->route('messages.index', ['kisi' => $data['actor_id']]);
         }
 
+        if (($data['subject_type'] ?? null) === 'family') {
+            return redirect()->route('family.index');
+        }
+
         return back();
     }
 

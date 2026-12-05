@@ -43,6 +43,11 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('writes', fn (Request $request) => Limit::perMinute(20)->by($key($request)));
         // Beğeni ve yer imi (iyimser arayüz hızlı tıklamaları da kaldırır)
         RateLimiter::for('reactions', fn (Request $request) => Limit::perMinute(120)->by($key($request)));
+        // Veli davet kodu: kaba kuvvete karşı dar sınır; kullanıcı ve IP ayrı ayrı sayılır.
+        RateLimiter::for('guardian-code', fn (Request $request) => [
+            Limit::perMinute(5)->by('u'.$key($request)),
+            Limit::perHour(20)->by('ip'.$request->ip()),
+        ]);
         // Kişi arama
         RateLimiter::for('search', fn (Request $request) => Limit::perMinute(60)->by($key($request)));
     }

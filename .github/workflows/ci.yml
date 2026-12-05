@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master, 'modernize/**']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  php:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_sqlite, sqlite3, gd, mbstring, intl
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Bağımlılıklar
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          npm ci
+
+      - name: Ortam
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Kod biçimi (Pint)
+        run: vendor/bin/pint --test
+
+      - name: Statik analiz (Larastan)
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
+      - name: Ön yüz derlemesi
+        run: npm run build
+
+      - name: Testler
+        run: vendor/bin/phpunit
+
+      - name: Rota önbelleği
+        run: php artisan route:cache && php artisan route:clear
+
+      - name: Bağımlılık güvenlik denetimi
+        run: |
+          composer audit
+          npm audit --audit-level=high

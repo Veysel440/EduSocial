@@ -55,7 +55,7 @@ Uygulama gerçek öğrencilere açılmadan önce bu konular yeniden değerlendir
 
 - Veli–öğrenci bağı (`guardian_links`), yaş kategorisi ve doğrulama
 - ~~Şikâyet, engelleme, moderasyon vakaları, audit log~~ — tamamlandı (`feature/moderasyon`, aşağıya bakın)
-- Fortify 2FA (personel için zorunlu), e-posta doğrulama
+- ~~Fortify 2FA (personel için zorunlu), e-posta doğrulama~~ — tamamlandı (M47–M50)
 - Livewire 4 (akış, gönderi oluşturma, yorum, yönetim tabloları)
 - Bütün ekranların Defter 2.0 ile yeniden tasarımı, Kara Tahta modunun ekran ekran doğrulanması
 - KVKK: aydınlatma metni, veri dışa aktarma, hesap silme
@@ -78,6 +78,10 @@ Uygulama gerçek öğrencilere açılmadan önce bu konular yeniden değerlendir
 | M44 | Onaylı bağın tek etkisi o veli ile o öğrenci arasında bire bir mesajdır; veli çocuğun başka yazışmalarını, beğenilerini veya defterini görmez. Engelleme bağdan önce gelir |
 | M45 | Öğrenci velisini dahil iki taraf da bağı her an kaldırabilir: istismar durumunda çocuğun elinde bir çıkış olmalı. Öğrenciye her yeni bağ isteği bildirilir |
 | M46 | Bir öğrenciye en çok 4 veli bağlanır. İstek, onay, ret ve kaldırma denetim kaydına yazılır |
+| M47 | Personel yetkileri (`moderate-content`, `manage-users`) yalnız onaylanmış iki adımlı doğrulamayla işler. 2FA'sız personel yönetim ekranında kurulum sayfasına yönlenir; politikalar personeli `isStaff()` ile değil bu yeteneklerle tanır. Kural yalnız yerelde `STAFF_TWO_FACTOR_REQUIRED=false` ile kapanır, production'da kapanmaz |
+| M48 | E-postası doğrulanmamış hesap yalnız doğrulama ekranını ve çıkışı kullanır. E-posta değişince doğrulama düşer ve yeni adrese bağlantı gider. Eski veritabanından gelen hesaplar da ilk girişte doğrular |
+| M49 | 2FA kurulumu uygulamadan alınan ilk kodla onaylanmadan etkinleşmez. Güvenlik sayfası ve 2FA aç/kapat parola onayı ister; kurtarma kodları yalnız üretildikleri anda gösterilir ve her biri bir kez çalışır |
+| M50 | 2FA kod denemesi bekleyen giriş başına dakikada 5. Askıdaki hesap kod ekranına hiç ulaşmaz. Personelin 2FA açma, kapatma ve kod yenileme işlemleri denetim kaydına yazılır |
 
 ## Ölçülebilir kabul kriterleri (bu sprint)
 

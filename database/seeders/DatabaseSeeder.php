@@ -26,7 +26,7 @@ class DatabaseSeeder extends Seeder
             return;
         }
 
-        $elif = User::factory()->admin()->role(AudienceRole::Educator)->create(['name' => 'Elif Yıldız', 'email' => 'admin@edusocial.test', 'class_or_department' => 'Fizik öğretmeni']);
+        $elif = User::factory()->admin()->withoutTwoFactor()->role(AudienceRole::Educator)->create(['name' => 'Elif Yıldız', 'email' => 'admin@edusocial.test', 'class_or_department' => 'Fizik öğretmeni']);
         $can = User::factory()->role(AudienceRole::Educator, verified: false)->create(['name' => 'Can Demir', 'email' => 'ogretmen@edusocial.test', 'class_or_department' => 'Matematik']);
         $ece = User::factory()->student()->create(['name' => 'Ece Kaya', 'email' => 'ogrenci@edusocial.test', 'class_or_department' => '11-B']);
         $mert = User::factory()->role(AudienceRole::Graduate)->create(['name' => 'Mert Aydın', 'email' => 'mezun@edusocial.test', 'class_or_department' => 'Bilgisayar Mühendisliği']);

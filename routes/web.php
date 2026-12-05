@@ -13,6 +13,7 @@ use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReactionController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SecurityController;
 use Illuminate\Support\Facades\Route;
 
 // Giriş, kayıt, çıkış ve parola sıfırlama rotaları Fortify'dan gelir (/login, /register, /logout, /forgot-password).
@@ -20,7 +21,8 @@ use Illuminate\Support\Facades\Route;
 Route::view('/', 'welcome')->middleware('guest')->name('welcome');
 Route::get('/tasarim', DesignController::class)->name('design');
 
-Route::middleware('auth')->group(function () {
+// Doğrulanmamış e-postayla yalnız doğrulama ekranı ve çıkış açıktır (M48).
+Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/akis', FeedController::class)->name('feed');
     Route::get('/kesfet', [ExploreController::class, 'index'])->name('explore');
     Route::get('/kesfet/kisiler', [ExploreController::class, 'people'])->middleware('throttle:search')->name('people.search');
@@ -64,6 +66,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/profil/duzenle', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::get('/profil/engellenenler', [BlockController::class, 'index'])->name('blocks.index');
+    Route::get('/profil/guvenlik', [SecurityController::class, 'show'])->middleware('password.confirm')->name('profile.security');
     Route::put('/profil', [ProfileController::class, 'update'])->name('profile.update');
     Route::get('/profil/{user}', [ProfileController::class, 'show'])->name('profile.show');
 });

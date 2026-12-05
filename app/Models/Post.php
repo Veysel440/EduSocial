@@ -95,7 +95,7 @@ class Post extends Model
     {
         $query->whereNotIn('posts.user_id', $viewer->blockRelationIds());
 
-        if (! $viewer->isStaff()) {
+        if (! $viewer->can('moderate-content')) {
             $query->where(fn ($q) => $q->whereNull('posts.hidden_at')->orWhere('posts.user_id', $viewer->id));
         }
 

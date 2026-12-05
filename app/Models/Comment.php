@@ -40,7 +40,7 @@ class Comment extends Model
     {
         $query->whereNotIn('comments.user_id', $viewer->blockRelationIds());
 
-        if (! $viewer->isStaff()) {
+        if (! $viewer->can('moderate-content')) {
             $query->where(fn ($q) => $q->whereNull('comments.hidden_at')->orWhere('comments.user_id', $viewer->id));
         }
 

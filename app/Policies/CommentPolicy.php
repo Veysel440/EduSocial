@@ -12,6 +12,6 @@ class CommentPolicy
     {
         return $comment->user_id === $user->id
             || $comment->post->user_id === $user->id
-            || $user->isStaff();
+            || $user->can('moderate-content');
     }
 }

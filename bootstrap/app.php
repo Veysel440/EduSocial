@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureAccountIsActive;
+use App\Http\Middleware\EnsureStaffHasTwoFactor;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -13,7 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
         then: function () {
-            Route::middleware(['web', 'auth', 'can:access-admin'])
+            Route::middleware(['web', 'auth', 'verified', 'can:access-admin', EnsureStaffHasTwoFactor::class])
                 ->prefix('yonetim')
                 ->name('admin.')
                 ->group(base_path('routes/admin.php'));

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\AudienceRole;
 use App\Enums\StaffRole;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -15,6 +16,7 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Laravel\Fortify\TwoFactorAuthenticatable;
 
 /**
  * @property int $id
@@ -26,11 +28,13 @@ use Illuminate\Support\Facades\Storage;
  * @property string|null $class_or_department
  * @property Carbon|null $suspended_at
  * @property string|null $suspension_reason
+ * @property Carbon|null $email_verified_at
+ * @property Carbon|null $two_factor_confirmed_at
  */
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, TwoFactorAuthenticatable;
 
     /**
      * `staff_role` bilerek yok: personel yetkisi yalnız yönetim ekranında, açık atamayla verilir (K7).
@@ -42,6 +46,7 @@ class User extends Authenticatable
     /** İkinci savunma hattı; JSON çıktıları ayrıca açık alan listesiyle üretilir (K5). */
     protected $hidden = [
         'password', 'remember_token', 'email', 'email_verified_at',
+        'two_factor_secret', 'two_factor_recovery_codes', 'two_factor_confirmed_at',
     ];
 
     protected $attributes = [
@@ -54,6 +59,9 @@ class User extends Authenticatable
         // Kayıttan hemen sonra çıkış yapan yeni örnekte de okunabilsin (strict mode).
         'remember_token' => null,
         'email_verified_at' => null,
+        'two_factor_secret' => null,
+        'two_factor_recovery_codes' => null,
+        'two_factor_confirmed_at' => null,
     ];
 
     protected function casts(): array
@@ -63,6 +71,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'staff_role' => StaffRole::class,
             'suspended_at' => 'datetime',
+            'two_factor_confirmed_at' => 'datetime',
         ];
     }
 
@@ -185,6 +194,22 @@ class User extends Authenticatable
     public function isStaff(): bool
     {
         return $this->staff_role->isStaff();
+    }
+
+    /**
+     * Personelin yetkileri ancak bu koşul sağlanınca işler (M47): onaylanmış iki adımlı doğrulama.
+     * Personel olmayan herkes için anlamsızdır ve true döner.
+     */
+    public function meetsStaffSecurity(): bool
+    {
+        if (! $this->isStaff()) {
+            return true;
+        }
+        if (! config('security.staff_two_factor') && ! app()->isProduction()) {
+            return true;
+        }
+
+        return $this->two_factor_confirmed_at !== null;
     }
 
     public function isAdmin(): bool

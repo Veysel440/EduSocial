@@ -47,7 +47,10 @@ class AuthTest extends TestCase
         $user = User::where('email', 'can@example.com')->firstOrFail();
         $this->assertTrue($user->hasAudienceRole(AudienceRole::Educator));
         $this->assertFalse($user->isVerifiedEducator());
-        $this->get('/yonetim')->assertForbidden();
+        // Yeni hesap önce e-postasını doğrulamalı (M48); doğrulanınca da personel olmadığı için yönetim kapalı.
+        $this->get('/yonetim')->assertRedirect('/email/verify');
+        $user->markEmailAsVerified();
+        $this->actingAs($user->fresh())->get('/yonetim')->assertForbidden();
     }
 
     public function test_login_logout_and_rate_limit(): void

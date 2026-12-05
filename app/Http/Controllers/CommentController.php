@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreCommentRequest;
+use App\Models\AuditLog;
 use App\Models\Comment;
 use App\Models\Post;
 use App\Notifications\PostCommented;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 class CommentController extends Controller
 {
@@ -23,9 +25,13 @@ class CommentController extends Controller
         return redirect()->to(route('posts.show', $post).'#yorum-'.$comment->id)->with('status', 'Yorumun eklendi.');
     }
 
-    public function destroy(Comment $comment): RedirectResponse
+    public function destroy(Request $request, Comment $comment): RedirectResponse
     {
         $this->authorize('delete', $comment);
+
+        if ($comment->user_id !== $request->user()->id) {
+            AuditLog::record('comment.removed', $comment, ['author_id' => $comment->user_id, 'post_id' => $comment->post_id]);
+        }
         $comment->delete();
 
         return back()->with('status', 'Yorum kaldırıldı.');

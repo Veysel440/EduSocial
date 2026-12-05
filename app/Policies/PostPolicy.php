@@ -5,6 +5,7 @@ namespace App\Policies;
 use App\Enums\PostType;
 use App\Models\Post;
 use App\Models\User;
+use Illuminate\Auth\Access\Response;
 
 class PostPolicy
 {
@@ -17,6 +18,22 @@ class PostPolicy
     public function update(User $user, Post $post): bool
     {
         return $post->user_id === $user->id;
+    }
+
+    /**
+     * Yorum, beğeni ve deftere ekleme. Engelleme ilişkisi varsa veya gönderi şikâyet eşiğiyle gizlendiyse
+     * gönderi görüntüleyen için yokmuş gibi davranılır (404): engellendiği kişiye bildirilmez.
+     */
+    public function interact(User $user, Post $post): Response
+    {
+        if ($post->user_id !== $user->id && $user->isBlockedWith($post->user)) {
+            return Response::denyAsNotFound();
+        }
+        if ($post->isHidden() && $post->user_id !== $user->id && ! $user->isStaff()) {
+            return Response::denyAsNotFound();
+        }
+
+        return Response::allow();
     }
 
     /** Sahibi siler; moderatör ve yönetici moderasyon için kaldırabilir. */

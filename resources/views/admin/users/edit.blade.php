@@ -32,6 +32,25 @@
             <x-ui.button icon="check">Kaydet</x-ui.button>
         </div>
     </form>
+    @unless ($user->is(auth()->user()) || $user->isStaff())
+        <section class="mt-6 rounded-[var(--radius-card)] border border-rule bg-surface p-5 shadow-page">
+            <h2 class="font-display text-[19px] font-semibold">Hesap askısı</h2>
+            @if ($user->isSuspended())
+                <p class="mt-2 text-[14.5px]"><x-ui.badge tone="danger" icon="ban">askıda</x-ui.badge> {{ $user->suspended_at->translatedFormat('j F Y H:i') }} · <span class="text-muted">{{ $user->suspension_reason }}</span></p>
+                <form method="POST" action="{{ route('admin.users.unsuspend', $user) }}" class="mt-4">@csrf @method('DELETE')
+                    <x-ui.button variant="secondary" size="sm" icon="check">Askıyı kaldır</x-ui.button>
+                </form>
+            @else
+                <p class="mt-1 text-[14px] text-muted">Askıdaki hesap giriş yapamaz; açık oturumu bir sonraki istekte kapanır. İçerikleri silinmez.</p>
+                <form method="POST" action="{{ route('admin.users.suspend', $user) }}" class="mt-4 space-y-3" onsubmit="return confirm('Hesap askıya alınsın mı?')">@csrf @method('PUT')
+                    <x-ui.field label="Gerekçe" name="suspension_reason" hint="Denetim kaydına yazılır ve kullanıcıyla yapılacak görüşmede dayanak olur.">
+                        <x-ui.textarea name="suspension_reason" rows="2" maxlength="500" required />
+                    </x-ui.field>
+                    <x-ui.button variant="danger" size="sm" icon="ban">Askıya al</x-ui.button>
+                </form>
+            @endif
+        </section>
+    @endunless
     @unless ($user->is(auth()->user()) || $user->isAdmin())
         <form method="POST" action="{{ route('admin.users.destroy', $user) }}" class="mt-6 flex items-center justify-between gap-4 rounded-[var(--radius-card)] border border-danger/30 bg-danger-soft p-5" onsubmit="return confirm('Hesap ve tüm içerikleri silinsin mi? Bu geri alınamaz.')">
             @csrf @method('DELETE')

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BlockController;
 use App\Http\Controllers\BookmarkController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\DesignController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReactionController;
+use App\Http\Controllers\ReportController;
 use Illuminate\Support\Facades\Route;
 
 // Giriş, kayıt, çıkış ve parola sıfırlama rotaları Fortify'dan gelir (/login, /register, /logout, /forgot-password).
@@ -28,6 +30,7 @@ Route::middleware('auth')->group(function () {
         Route::put('/gonderiler/{post}', [PostController::class, 'update'])->name('posts.update');
         Route::post('/gonderiler/{post}/yorumlar', [CommentController::class, 'store'])->name('comments.store');
         Route::post('/mesajlar/{user}', [MessageController::class, 'store'])->name('messages.store');
+        Route::post('/bildir', [ReportController::class, 'store'])->name('reports.store');
     });
 
     Route::get('/gonderiler/{post}', [PostController::class, 'show'])->name('posts.show');
@@ -42,6 +45,11 @@ Route::middleware('auth')->group(function () {
         Route::delete('/gonderiler/{post}/defter', 'unbookmark')->name('posts.unbookmark');
     });
 
+    Route::middleware('throttle:reactions')->controller(BlockController::class)->group(function () {
+        Route::put('/profil/{user}/engel', 'store')->name('blocks.store');
+        Route::delete('/profil/{user}/engel', 'destroy')->name('blocks.destroy');
+    });
+
     Route::get('/bildirimler', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/bildirimler/okundu', [NotificationController::class, 'readAll'])->name('notifications.read-all');
     Route::post('/bildirimler/{notification}/okundu', [NotificationController::class, 'read'])->name('notifications.read');
@@ -49,6 +57,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/mesajlar', [MessageController::class, 'index'])->name('messages.index');
 
     Route::get('/profil/duzenle', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::get('/profil/engellenenler', [BlockController::class, 'index'])->name('blocks.index');
     Route::put('/profil', [ProfileController::class, 'update'])->name('profile.update');
     Route::get('/profil/{user}', [ProfileController::class, 'show'])->name('profile.show');
 });

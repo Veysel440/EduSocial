@@ -15,6 +15,7 @@ class ReactionController extends Controller
 {
     public function like(Request $request, Post $post): JsonResponse
     {
+        $this->authorize('interact', $post);
         $changes = $request->user()->likedPosts()->syncWithoutDetaching([$post->id]);
 
         if ($changes['attached'] !== [] && $post->user_id !== $request->user()->id) {
@@ -33,6 +34,7 @@ class ReactionController extends Controller
 
     public function bookmark(Request $request, Post $post): JsonResponse
     {
+        $this->authorize('interact', $post);
         $request->user()->bookmarkedPosts()->syncWithoutDetaching([$post->id]);
 
         return response()->json(['bookmarked' => true]);

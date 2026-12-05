@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StorePostRequest;
 use App\Http\Requests\UpdatePostRequest;
+use App\Models\AuditLog;
 use App\Models\Post;
 use App\Services\MediaStore;
 use Illuminate\Http\RedirectResponse;
@@ -31,7 +32,8 @@ class PostController extends Controller
     public function show(Request $request, Post $post): View
     {
         $post = Post::query()->forFeed($request->user())->whereKey($post->id)->firstOrFail();
-        $comments = $post->comments()->with('user.audienceRoles')->oldest()->oldest('id')->get();
+        $comments = $post->comments()->visibleTo($request->user())->with('user.audienceRoles')->oldest()->oldest('id')->get()
+            ->each(fn ($comment) => $comment->setRelation('post', $post));
 
         return view('posts.show', compact('post', 'comments'));
     }
@@ -59,9 +61,13 @@ class PostController extends Controller
         return redirect()->route('posts.show', $post)->with('status', 'Gönderi güncellendi.');
     }
 
-    public function destroy(Post $post): RedirectResponse
+    public function destroy(Request $request, Post $post): RedirectResponse
     {
         $this->authorize('delete', $post);
+
+        if ($post->user_id !== $request->user()->id) {
+            AuditLog::record('post.removed', $post, ['author_id' => $post->user_id]);
+        }
 
         $this->media->delete($post->media_path);
         $post->delete();

@@ -9,8 +9,11 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -21,6 +24,8 @@ use Illuminate\Support\Facades\Storage;
  * @property string|null $profile_picture
  * @property string|null $about
  * @property string|null $class_or_department
+ * @property Carbon|null $suspended_at
+ * @property string|null $suspension_reason
  */
 class User extends Authenticatable
 {
@@ -44,6 +49,11 @@ class User extends Authenticatable
         'profile_picture' => null,
         'about' => null,
         'class_or_department' => null,
+        'suspended_at' => null,
+        'suspension_reason' => null,
+        // Kayıttan hemen sonra çıkış yapan yeni örnekte de okunabilsin (strict mode).
+        'remember_token' => null,
+        'email_verified_at' => null,
     ];
 
     protected function casts(): array
@@ -52,6 +62,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'staff_role' => StaffRole::class,
+            'suspended_at' => 'datetime',
         ];
     }
 
@@ -89,6 +100,44 @@ class User extends Authenticatable
     public function sentMessages(): HasMany
     {
         return $this->hasMany(Message::class, 'sender_id');
+    }
+
+    /**
+     * Bu kullanıcının engellediği hesaplar.
+     *
+     * @return BelongsToMany<User, $this>
+     */
+    public function blockedUsers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'user_blocks', 'blocker_id', 'blocked_id')->withTimestamps();
+    }
+
+    /**
+     * Engelleme iki yönlüdür: engellediklerim ve beni engelleyenler birbirini görmez.
+     * Sorguya alt sorgu olarak eklenir; ek bir veritabanı turu gerektirmez.
+     */
+    public function blockRelationIds(): QueryBuilder
+    {
+        return DB::table('user_blocks')->select('blocked_id')->where('blocker_id', $this->id)
+            ->union(DB::table('user_blocks')->select('blocker_id')->where('blocked_id', $this->id));
+    }
+
+    public function isBlockedWith(User $other): bool
+    {
+        return DB::table('user_blocks')
+            ->where(fn ($q) => $q->where('blocker_id', $this->id)->where('blocked_id', $other->id))
+            ->orWhere(fn ($q) => $q->where('blocker_id', $other->id)->where('blocked_id', $this->id))
+            ->exists();
+    }
+
+    public function hasBlocked(User $other): bool
+    {
+        return DB::table('user_blocks')->where('blocker_id', $this->id)->where('blocked_id', $other->id)->exists();
+    }
+
+    public function isSuspended(): bool
+    {
+        return $this->suspended_at !== null;
     }
 
     public function hasAudienceRole(AudienceRole $role, bool $verifiedOnly = false): bool

@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -18,6 +19,7 @@ use Illuminate\Support\Facades\Storage;
  * @property PostType $type
  * @property string $content
  * @property string|null $media_path
+ * @property Carbon|null $hidden_at
  */
 class Post extends Model
 {
@@ -26,11 +28,11 @@ class Post extends Model
 
     protected $fillable = ['content', 'type'];
 
-    protected $attributes = ['type' => 'note', 'media_path' => null];
+    protected $attributes = ['type' => 'note', 'media_path' => null, 'hidden_at' => null];
 
     protected function casts(): array
     {
-        return ['type' => PostType::class];
+        return ['type' => PostType::class, 'hidden_at' => 'datetime'];
     }
 
     /** @return BelongsTo<User, $this> */
@@ -66,9 +68,13 @@ class Post extends Model
      */
     public function scopeForFeed(Builder $query, ?User $viewer): Builder
     {
-        $query->with(['user.audienceRoles'])->withCount(['likers as likes_count', 'comments']);
+        $query->with(['user.audienceRoles'])->withCount([
+            'likers as likes_count',
+            'comments' => fn ($q) => $q->whereNull('hidden_at'),
+        ]);
 
         if ($viewer) {
+            $query->visibleTo($viewer);
             $query->withExists([
                 'likers as liked_by_viewer' => fn ($q) => $q->whereKey($viewer->id),
                 'bookmarkers as bookmarked_by_viewer' => fn ($q) => $q->whereKey($viewer->id),
@@ -76,6 +82,29 @@ class Post extends Model
         }
 
         return $query->orderByDesc('created_at')->orderByDesc('id');
+    }
+
+    /**
+     * Görüntüleyenin görebileceği gönderiler: engelleme ilişkisi olan yazarlar düşer (iki yönlü);
+     * şikâyet eşiğiyle gizlenen gönderiyi yalnız sahibi ve personel görür.
+     *
+     * @param  Builder<Post>  $query
+     * @return Builder<Post>
+     */
+    public function scopeVisibleTo(Builder $query, User $viewer): Builder
+    {
+        $query->whereNotIn('posts.user_id', $viewer->blockRelationIds());
+
+        if (! $viewer->isStaff()) {
+            $query->where(fn ($q) => $q->whereNull('posts.hidden_at')->orWhere('posts.user_id', $viewer->id));
+        }
+
+        return $query;
+    }
+
+    public function isHidden(): bool
+    {
+        return $this->hidden_at !== null;
     }
 
     public function mediaUrl(): ?string

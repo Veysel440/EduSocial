@@ -50,7 +50,10 @@
                         <li class="flex {{ $mine ? 'justify-end' : 'justify-start' }}">
                             <div class="max-w-[78%] rounded-2xl px-3.5 py-2 text-[15px] leading-relaxed shadow-sm {{ $mine ? 'rounded-br-md bg-brand text-brand-ink' : 'rounded-bl-md border border-rule bg-surface' }}">
                                 <p class="whitespace-pre-line break-words">{{ $m->message_text }}</p>
-                                <time class="mt-0.5 block text-right text-[11px] opacity-70" datetime="{{ $m->created_at->toIso8601String() }}">{{ $m->created_at->format('H:i') }}</time>
+                                <span class="mt-0.5 flex items-center justify-end gap-2 text-[11px]">
+                                    @unless ($mine)<x-social.report-button type="message" :id="$m->id" compact class="text-[11px]! opacity-70 hover:opacity-100" />@endunless
+                                    <time class="opacity-70" datetime="{{ $m->created_at->toIso8601String() }}">{{ $m->created_at->format('H:i') }}</time>
+                                </span>
                             </div>
                         </li>
                     @empty

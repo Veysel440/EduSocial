@@ -2,6 +2,14 @@
     <x-ui.page-header eyebrow="Yönetim · {{ auth()->user()->staff_role->label() }}" title="Öğretmenler odası" />
     @include('admin._nav')
 
+    @if ($stats['openReports'] > 0)
+        <a href="{{ route('admin.reports.index') }}" class="mb-5 flex items-center gap-3 rounded-[var(--radius-card)] border px-5 py-4 shadow-page {{ $stats['urgentReports'] > 0 ? 'border-danger/40 bg-danger-soft text-danger' : 'border-rule bg-highlight/20' }}">
+            <x-ui.icon name="flag" :size="20" />
+            <span class="flex-1 text-[15px]"><strong>{{ $stats['openReports'] }} açık şikâyet</strong>@if ($stats['urgentReports'] > 0), {{ $stats['urgentReports'] }} tanesi acil (çocuk güvenliği veya kendine zarar)@endif</span>
+            <span class="text-[14px] font-semibold">Kuyruğa git</span><x-ui.icon name="arrow-right" :size="18" />
+        </a>
+    @endif
+
     <dl class="grid grid-cols-2 gap-3 lg:grid-cols-4">
         @foreach ([['Kullanıcı', $stats['users'], 'users'], ['Gönderi', $stats['posts'], 'pencil'], ['Yorum', $stats['comments'], 'comment'], ['Doğrulama bekleyen', $stats['pendingEducators'], 'shield']] as [$label, $value, $icon])
             <div class="rounded-[var(--radius-card)] border border-rule bg-surface p-5 shadow-page">

@@ -30,25 +30,26 @@
         $sample(9003, $mert, PostType::Note, "Bugün öğrendiğim: Pomodoro'da mola, çalışmanın parçası. 25 dakika odak, 5 dakika gerçekten uzaklaşmak; telefona bakmak mola sayılmıyor.", 38, 9, false, false, '1 day'),
     ];
     $palette = [
-        ['--color-canvas', 'Kâğıt', 'Uygulama zemini', '#f7f5ef', '#18241f'],
-        ['--color-surface', 'Sayfa', 'Kart ve panel', '#fffefb', '#1f2e28'],
-        ['--color-ink', 'Mürekkep', 'Ana metin', '#242d29', '#f1efe6'],
-        ['--color-muted', 'Kurşun kalem', 'İkincil metin', '#5d6b64', '#a9b8b0'],
-        ['--color-brand', 'Tahta yeşili', 'Birincil eylem', '#20483e', '#f2d85c'],
-        ['--color-brand-soft', 'Adaçayı', 'Seçili durum', '#dce8dd', '#2a4038'],
-        ['--color-highlight', 'Fosforlu kalem', 'Vurgu, soru', '#f2d85c', '#f2d85c'],
-        ['--color-danger', 'Tuğla', 'Hata, silme', '#a43c36', '#f0958c'],
-        ['--color-rule', 'Defter çizgisi', 'Ayırıcı (dekoratif)', '#d9ded6', '#2c3d36'],
+        ['--color-canvas', 'Sıcak kâğıt', 'Uygulama zemini', '#f6f2ec', '#13112a'],
+        ['--color-surface', 'Sayfa', 'Kart ve panel', '#fffdfa', '#1c1938'],
+        ['--color-ink', 'Çivit mürekkep', 'Ana metin', '#1d1a38', '#f3f0ff'],
+        ['--color-muted', 'Kurşun kalem', 'İkincil metin', '#5a5677', '#ada8cf'],
+        ['--color-brand', 'Çivit mavisi', 'Birincil eylem', '#3d2fb8', '#a99bff'],
+        ['--color-brand-soft', 'Lavanta', 'Seçili durum', '#ece8ff', '#2c2760'],
+        ['--color-highlight', 'Mercan', 'Vurgu, soru, rozet', '#ff6a4d', '#ff8a70'],
+        ['--color-marker', 'Kalem izi', 'Metnin arkasındaki vurgu', '#ffc2b4', '#6b3a52'],
+        ['--color-danger', 'Ahududu', 'Hata, silme', '#b42347', '#ff7f9c'],
+        ['--color-rule', 'Defter çizgisi', 'Ayırıcı (dekoratif)', '#e4dee6', '#2b2750'],
     ];
     $contrast = [
-        ['Mürekkep / Kâğıt', '#242d29', '#f7f5ef', '13.2:1'],
-        ['Kurşun kalem / Kâğıt', '#5d6b64', '#f7f5ef', '5.13:1'],
-        ['Mürekkep / Fosforlu', '#242d29', '#f2d85c', '9.95:1'],
-        ['Kâğıt / Tahta yeşili', '#f7f5ef', '#20483e', '9.4:1'],
-        ['Tebeşir / Kara tahta', '#f1efe6', '#18241f', '14.6:1'],
-        ['Fosforlu / Kara tahta', '#f2d85c', '#18241f', '11.25:1'],
+        ['Mürekkep / Kâğıt', '#1d1a38', '#f6f2ec', '14.98:1'],
+        ['Kurşun kalem / Kâğıt', '#5a5677', '#f6f2ec', '6.21:1'],
+        ['Mürekkep / Mercan', '#1d1a38', '#ff6a4d', '5.90:1'],
+        ['Beyaz / Çivit mavisi', '#ffffff', '#3d2fb8', '9.14:1'],
+        ['Ay ışığı / Gece çividi', '#f3f0ff', '#13112a', '16.40:1'],
+        ['Lila / Gece çividi', '#a99bff', '#13112a', '7.73:1'],
     ];
-    $sections = ['ilkeler' => 'İlkeler', 'renk' => 'Renk', 'tipografi' => 'Tipografi', 'imzalar' => 'İmzalar', 'bilesenler' => 'Bileşenler', 'gonderi' => 'Gönderi kartı', 'kara-tahta' => 'Kara Tahta', 'erisilebilirlik' => 'Erişilebilirlik'];
+    $sections = ['ilkeler' => 'İlkeler', 'renk' => 'Renk', 'tipografi' => 'Tipografi', 'imzalar' => 'İmzalar', 'bilesenler' => 'Bileşenler', 'gonderi' => 'Gönderi kartı', 'kara-tahta' => 'Gece modu', 'erisilebilirlik' => 'Erişilebilirlik'];
 @endphp
 <!DOCTYPE html>
 <html lang="tr">
@@ -57,12 +58,12 @@
 <header class="sticky top-0 z-30 border-b border-rule bg-canvas/90 backdrop-blur">
     <div class="mx-auto flex max-w-[1240px] items-center gap-6 px-5 py-3">
         <a href="{{ url('/') }}" class="font-display text-[20px] font-bold text-brand dark:text-ink">EduSocial<span class="text-highlight">.</span></a>
-        <span class="hidden text-[13px] font-semibold text-muted sm:inline">Defter 2.0 · tasarım kataloğu</span>
+        <span class="hidden text-[13px] font-semibold text-muted sm:inline">Defter 2.1 · Mürekkep & Mercan</span>
         <button type="button" x-data="theme" x-on:click="toggle()" class="ml-auto inline-flex h-9 items-center gap-2 rounded-full border border-line px-3 text-[13px] font-semibold hover:bg-surface"
-            x-bind:aria-label="dark ? 'Defter moduna geç' : 'Kara Tahta moduna geç'">
+            x-bind:aria-label="dark ? 'Defter moduna geç' : 'Gece moduna geç'">
             <template x-if="dark"><x-ui.icon name="sun" :size="16" /></template>
             <template x-if="!dark"><x-ui.icon name="moon" :size="16" /></template>
-            <span x-text="dark ? 'Defter' : 'Kara Tahta'">Kara Tahta</span>
+            <span x-text="dark ? 'Defter' : 'Gece'">Gece</span>
         </button>
     </div>
 </header>
@@ -79,9 +80,9 @@
     <main class="min-w-0 flex-1 py-10">
         {{-- Kapak --}}
         <section class="graph-paper relative overflow-hidden rounded-[22px] border border-rule px-8 py-14 sm:px-14">
-            <p class="eyebrow">Tasarım sistemi · v2.0 · Aralık 2026</p>
-            <h1 class="font-display mt-4 max-w-3xl text-[46px] leading-[1.02] font-semibold sm:text-[68px]">Defter <span class="highlight">2.0</span></h1>
-            <p class="mt-5 max-w-2xl text-[18px] leading-relaxed text-muted">Zamansız bir dijital kütüphane gibi sakin; ama bir öğrencinin defteri kadar kişisel. İlkokul sınıfı değil, kampüs kitaplığı. Metafor süs değil, işlev taşır: kenar çizgisi türü, fosforlu kalem önemi, çizgili kâğıt yazma yerini anlatır.</p>
+            <p class="eyebrow">Tasarım sistemi · v2.1 · Aralık 2026</p>
+            <h1 class="font-display mt-4 max-w-3xl text-[46px] leading-[1.02] font-semibold sm:text-[68px]">Defter <span class="highlight">2.1</span></h1>
+            <p class="mt-5 max-w-2xl text-[18px] leading-relaxed text-muted">Zamansız bir dijital kütüphane gibi sakin; ama bir öğrencinin defteri kadar kişisel. İlkokul sınıfı değil, kampüs kitaplığı. Metafor süs değil, işlev taşır: kenar çizgisi türü, mercan kalem izi önemi, çizgili kâğıt yazma yerini anlatır. Çivit ciddiyeti taşır; mercan yalnız dikkat isteyen yerde.</p>
             <div class="mt-8 flex flex-wrap gap-2 text-[13px]">
                 <x-ui.badge tone="brand">Tailwind CSS 4 · @theme token'ları</x-ui.badge>
                 <x-ui.badge tone="brand">Blade bileşenleri</x-ui.badge>
@@ -112,12 +113,12 @@
         <section id="renk" class="scroll-mt-20 pt-20">
             <p class="eyebrow">02</p>
             <h2 class="font-display mt-1 text-[34px] font-semibold">Renk</h2>
-            <p class="mt-2 max-w-2xl text-muted">Bileşenler ham hex değil, semantik token kullanır. Kara Tahta modu yalnız bu token'ların değerini değiştirir.</p>
+            <p class="mt-2 max-w-2xl text-muted">Bileşenler ham hex değil, semantik token kullanır. Gece modu yalnız bu token'ların değerini değiştirir.</p>
             <div class="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 @foreach ($palette as [$token, $name, $use, $light, $dark])
                     <div class="overflow-hidden rounded-[var(--radius-card)] border border-rule bg-surface shadow-page">
                         <div class="grid h-24 grid-cols-2">
-                            <div style="background: {{ $light }}" class="flex items-end p-2"><span class="rounded bg-white/80 px-1.5 font-mono text-[11px] text-[#242d29]">{{ $light }}</span></div>
+                            <div style="background: {{ $light }}" class="flex items-end p-2"><span class="rounded bg-white/80 px-1.5 font-mono text-[11px] text-[#1d1a38]">{{ $light }}</span></div>
                             <div style="background: {{ $dark }}" class="flex items-end p-2"><span class="rounded bg-black/40 px-1.5 font-mono text-[11px] text-white">{{ $dark }}</span></div>
                         </div>
                         <div class="p-4">
@@ -185,7 +186,7 @@
                     </div>
                 </div>
                 <div class="rounded-[var(--radius-card)] border border-rule bg-surface p-6 shadow-page">
-                    <h3 class="font-display text-[20px] font-semibold">2 · Fosforlu kalem</h3>
+                    <h3 class="font-display text-[20px] font-semibold">2 · Mercan kalem izi</h3>
                     <p class="mt-1 text-[14px] text-muted">Yalnız arka plan çizer, düzeni kaydırmaz. Sayfada en çok bir kez; etkin gezinme öğesinde ve kahraman başlıkta.</p>
                     <p class="font-display mt-6 text-[30px] leading-tight font-semibold">Bugün ne <span class="highlight">öğrendin?</span></p>
                     <p class="group mt-5 cursor-default text-[16px]" tabindex="0">Üzerine gel: <span class="highlight highlight-draw font-semibold">kalem çizilir</span> (hareket azaltmada sabit).</p>
@@ -280,13 +281,13 @@ kütle arttıkça azalır.</textarea>
             </div>
         </section>
 
-        {{-- 07 Kara Tahta --}}
+        {{-- 07 Gece --}}
         <section id="kara-tahta" class="scroll-mt-20 pt-20">
             <p class="eyebrow">07</p>
-            <h2 class="font-display mt-1 text-[34px] font-semibold">Kara Tahta modu</h2>
-            <p class="mt-2 max-w-2xl text-muted">Karanlık mod ayrı bir tema değil, aynı token'ların tahta değerleri. Birincil eylem tebeşir sarısına döner; kenar çizgileri tebeşir tonlarında.</p>
+            <h2 class="font-display mt-1 text-[34px] font-semibold">Gece modu</h2>
+            <p class="mt-2 max-w-2xl text-muted">Karanlık mod ayrı bir tema değil, aynı token'ların gece değerleri. Çivit mavisi lilaya açılır, mercan yumuşar; açık temanın tersi değil, ayrı kurgulanmış bir gece.</p>
             <div class="mt-6 grid gap-4 lg:grid-cols-2">
-                @foreach (['light' => 'Defter', 'dark' => 'Kara Tahta'] as $mode => $label)
+                @foreach (['light' => 'Defter', 'dark' => 'Gece'] as $mode => $label)
                     <div data-theme="{{ $mode }}" class="rounded-[22px] bg-canvas p-5 text-ink ring-1 ring-rule">
                         <p class="eyebrow mb-3">{{ $label }}</p>
                         <div class="space-y-3">
@@ -304,7 +305,7 @@ kütle arttıkça azalır.</textarea>
             <h2 class="font-display mt-1 text-[34px] font-semibold">Erişilebilirlik ve yapılmayacaklar</h2>
             <div class="mt-6 grid gap-4 lg:grid-cols-2">
                 <ul class="space-y-2.5 rounded-[var(--radius-card)] border border-rule bg-surface p-6 text-[14.5px] shadow-page">
-                    @foreach (['Metin kontrastı ≥ 4.5:1, anlamlı kontrol kenarı ≥ 3:1', 'Her etkileşimli öğede görünür odak halkası (mavi, iki modda da ayırt edilir)', 'Dokunma hedefi en az 36 px; birincil eylemler 44 px', 'Tür, okunmamış ve hata bilgisi hiçbir zaman yalnız renkle verilmez', 'prefers-reduced-motion: kalem çizimi ve geçişler kapanır', '“İçeriğe geç” bağlantısı, aria-current, aria-pressed, aria-live bildirimleri', '320 px genişlikte yatay kaydırma yok; mobilde alt gezinme'] as $item)
+                    @foreach (['Metin kontrastı ≥ 4.5:1, anlamlı kontrol kenarı ≥ 3:1', 'Her etkileşimli öğede görünür odak halkası (koyu mercan, çivit düğmelerde de ayırt edilir)', 'Dokunma hedefi en az 36 px; birincil eylemler 44 px', 'Tür, okunmamış ve hata bilgisi hiçbir zaman yalnız renkle verilmez', 'prefers-reduced-motion: kalem çizimi ve geçişler kapanır', '“İçeriğe geç” bağlantısı, aria-current, aria-pressed, aria-live bildirimleri', '320 px genişlikte yatay kaydırma yok; mobilde alt gezinme'] as $item)
                         <li class="flex gap-2.5"><x-ui.icon name="check" :size="18" class="mt-0.5 text-success" />{{ $item }}</li>
                     @endforeach
                 </ul>

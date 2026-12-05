@@ -18,7 +18,7 @@
                 @foreach ($roles as $role)
                     <label class="cursor-pointer">
                         <input type="radio" name="audience_role" value="{{ $role->value }}" class="peer sr-only" @checked(old('audience_role', 'student') === $role->value) required>
-                        <span class="flex h-12 items-center justify-center rounded-[var(--radius-control)] border border-line-strong bg-surface text-[14.5px] font-semibold text-muted transition peer-checked:border-brand peer-checked:bg-brand-soft peer-checked:text-ink peer-focus-visible:ring-[3px] peer-focus-visible:ring-focus/40 dark:peer-checked:border-highlight">{{ $role->label() }}</span>
+                        <span class="flex h-12 items-center justify-center rounded-[var(--radius-control)] border border-line-strong bg-surface text-[14.5px] font-semibold text-muted transition peer-checked:border-brand peer-checked:bg-brand-soft peer-checked:text-ink peer-focus-visible:ring-[3px] peer-focus-visible:ring-focus/40">{{ $role->label() }}</span>
                     </label>
                 @endforeach
             </div>

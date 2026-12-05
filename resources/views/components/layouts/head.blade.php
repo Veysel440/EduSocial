@@ -3,8 +3,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <title>{{ $title ? $title.' · ' : '' }}EduSocial</title>
-<meta name="theme-color" content="#20483e">
-{{-- Tema, ilk boyamadan önce seçilir: kayıtlı tercih yoksa sistem tercihi (Kara Tahta) --}}
+<meta name="theme-color" content="#3d2fb8">
+{{-- Tema, ilk boyamadan önce seçilir: kayıtlı tercih yoksa sistem tercihi (Gece) --}}
 <script>
     (() => {
         const saved = localStorage.getItem('theme');

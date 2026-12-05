@@ -22,7 +22,7 @@
                 <legend class="sr-only">Gerekçe</legend>
                 <div class="grid gap-1.5">
                     @foreach (\App\Enums\ReportReason::cases() as $reason)
-                        <label class="flex cursor-pointer items-center gap-3 rounded-[var(--radius-control)] border border-line px-3.5 py-2.5 text-[14.5px] has-[:checked]:border-brand has-[:checked]:bg-brand-soft dark:has-[:checked]:border-highlight">
+                        <label class="flex cursor-pointer items-center gap-3 rounded-[var(--radius-control)] border border-line px-3.5 py-2.5 text-[14.5px] has-[:checked]:border-brand has-[:checked]:bg-brand-soft">
                             <input type="radio" name="reason" value="{{ $reason->value }}" x-model="reason" required class="h-4 w-4 accent-[var(--color-brand)]">
                             <span class="flex-1">{{ $reason->label() }}</span>
                             @if ($reason->priority() >= 2)<x-ui.badge tone="danger">acil</x-ui.badge>@endif

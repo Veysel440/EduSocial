@@ -1,11 +1,11 @@
 /*
- * EduSocial — Defter 2.0 tasarım sistemi
+ * EduSocial — Defter 2.1 tasarım sistemi (Mürekkep & Mercan)
  * Kararlar: docs/02-kararlar.md (M24, M25, M29, M30). Katalog: /tasarim
  *
  * Katmanlar:
  *  1. Ham palet (--paper-*, --ink-*, ...): yalnız bu dosyada kullanılır.
  *  2. Semantik token'lar (--color-canvas, --color-ink, ...): bileşenler bunları kullanır;
- *     Kara Tahta (karanlık) modu yalnız bu katmanı değiştirir.
+ *     Gece (karanlık) modu yalnız bu katmanı değiştirir.
  *  3. Tailwind @theme: semantik token'ları yardımcı sınıflara (bg-canvas, text-ink...) bağlar.
  */
 @import 'tailwindcss';
@@ -17,69 +17,78 @@
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
+/*
+ * Palet: Mürekkep & Mercan (Aralık 2026)
+ * Derin çivit mavisi ciddiyeti ve okunurluğu taşır; mercan yalnız dikkat isteyen yerde (soru, vurgu,
+ * kalem izi) kullanılır. Zemin sıcak kâğıt; nötrler çivite doğru hafifçe boyalı.
+ * Kontrast değerleri sağdaki yorumlarda (WCAG 2.2 AA).
+ */
+
 /* 1 + 2: açık mod (Defter) */
 :root {
     color-scheme: light;
 
-    --color-canvas: #f7f5ef;        /* kâğıt */
-    --color-surface: #fffefb;       /* sayfa */
-    --color-surface-sunk: #efece3;  /* kâğıt gölgesi, girdi zemini */
-    --color-ink: #242d29;           /* mürekkep, ana metin  (canvas üzerinde 13.2:1) */
-    --color-muted: #5d6b64;         /* ikincil metin        (canvas üzerinde 5.13:1) */
-    --color-faint: #8a958f;         /* yalnız dekoratif / büyük metin */
-    --color-rule: #d9ded6;          /* defter çizgisi, ayırıcı (dekoratif) */
-    --color-border: #b9c2bb;        /* form kenarları (anlamlı kontrol, 3:1 hedefi koyu sürümde) */
-    --color-border-strong: #7d8a83; /* girdi kenarı, canvas üzerinde ≥3:1 */
+    --color-canvas: #f6f2ec;        /* sıcak kâğıt */
+    --color-surface: #fffdfa;       /* sayfa */
+    --color-surface-sunk: #efeaf0;  /* girdi zemini, lavanta gölgeli */
+    --color-ink: #1d1a38;           /* çivit-siyah mürekkep  (canvas 14.98:1) */
+    --color-muted: #5a5677;         /* ikincil metin          (canvas 6.21:1, sunk 5.84:1) */
+    --color-faint: #8e89a6;         /* yalnız dekoratif / büyük metin (3.0:1) */
+    --color-rule: #e4dee6;          /* defter çizgisi, ayırıcı (dekoratif) */
+    --color-border: #cdc6d8;
+    --color-border-strong: #7f7a99; /* girdi kenarı (surface 4.02:1) */
 
-    --color-brand: #20483e;         /* tahta yeşili: birincil eylem, başlık */
-    --color-brand-ink: #f7f5ef;     /* brand üzerindeki metin */
-    --color-brand-soft: #dce8dd;    /* adaçayı: seçili gezinme, etiket zemini */
-    --color-highlight: #f2d85c;     /* fosforlu kalem: vurgu, soru */
-    --color-highlight-ink: #242d29;
-    --color-danger: #a43c36;        /* tuğla: hata, silme */
-    --color-danger-soft: #f6e3e0;
-    --color-success: #2f6b4f;
-    --color-focus: #1d6fb8;         /* odak halkası: her iki zeminde ayırt edilir */
+    --color-brand: #3d2fb8;         /* çivit mavisi: birincil eylem, bağlantı (canvas 8.2:1) */
+    --color-brand-ink: #ffffff;     /* düğme metni (9.14:1) */
+    --color-brand-soft: #ece8ff;    /* lavanta: seçili gezinme, etiket zemini */
+    --color-highlight: #ff6a4d;     /* mercan: soru, rozet, vurgu (mürekkep metinle 5.9:1) */
+    --color-highlight-ink: #1d1a38;
+    --color-marker: #ffc2b4;        /* kalem izi: metnin arkasındaki vurgu (mürekkep 10.8:1) */
+    --color-danger: #b42347;        /* ahududu: hata, silme — mercandan ayrı tutulur (6.3:1) */
+    --color-danger-soft: #fbe4ea;
+    --color-success: #1e7a5a;       /* (5.19:1) */
+    --color-focus: #d4381c;         /* odak halkası: koyu mercan, çivit düğmelerde de seçilir (4.3:1) */
 
-    /* Defter kenar çizgisi (margin line) — gönderi türü; anlam ayrıca ikon + etiketle verilir */
-    --margin-note: #c2554d;
-    --margin-question: #d9b52c;
-    --margin-announcement: #20483e;
+    /* Defter kenar çizgisi — gönderi türü; anlam ayrıca ikon + etiketle verilir */
+    --margin-note: #3d2fb8;
+    --margin-question: #f2553a;
+    --margin-announcement: #c4901a;
 
-    --shadow-page: 0 1px 0 rgb(36 45 41 / 0.04), 0 8px 24px -12px rgb(36 45 41 / 0.18);
-    --shadow-lift: 0 2px 0 rgb(36 45 41 / 0.05), 0 18px 40px -18px rgb(36 45 41 / 0.32);
+    --shadow-page: 0 1px 0 rgb(29 26 56 / 0.04), 0 8px 24px -12px rgb(29 26 56 / 0.2);
+    --shadow-lift: 0 2px 0 rgb(29 26 56 / 0.05), 0 18px 40px -18px rgb(61 47 184 / 0.32);
 }
 
-/* Kara Tahta (karanlık) modu: yalnız semantik katman değişir */
+/* Gece (karanlık) modu: ayrı kurgulanmış gece çividi; açık temanın tersi değil */
 [data-theme='dark'] {
     color-scheme: dark;
 
-    --color-canvas: #18241f;
-    --color-surface: #1f2e28;
-    --color-surface-sunk: #15201b;
-    --color-ink: #f1efe6;           /* tebeşir (canvas üzerinde 14.6:1) */
-    --color-muted: #a9b8b0;         /* (canvas üzerinde 7.6:1) */
-    --color-faint: #7b8c84;
-    --color-rule: #2c3d36;
-    --color-border: #3a4d45;
-    --color-border-strong: #6f847a;
+    --color-canvas: #13112a;
+    --color-surface: #1c1938;
+    --color-surface-sunk: #0f0d22;
+    --color-ink: #f3f0ff;           /* (canvas 16.4:1) */
+    --color-muted: #ada8cf;         /* (surface 7.45:1) */
+    --color-faint: #7d78a3;
+    --color-rule: #2b2750;
+    --color-border: #3a3566;
+    --color-border-strong: #6e68a0; /* (surface 3.33:1) */
 
-    --color-brand: #f2d85c;         /* tahtada birincil eylem tebeşir sarısı */
-    --color-brand-ink: #18241f;
-    --color-brand-soft: #2a4038;
-    --color-highlight: #f2d85c;
-    --color-highlight-ink: #18241f;
-    --color-danger: #f0958c;
-    --color-danger-soft: #3a2522;
-    --color-success: #8fd1ae;
-    --color-focus: #8cc4ff;
+    --color-brand: #a99bff;         /* lila (canvas 7.73:1) */
+    --color-brand-ink: #13112a;
+    --color-brand-soft: #2c2760;
+    --color-highlight: #ff8a70;
+    --color-highlight-ink: #13112a;
+    --color-marker: #6b3a52;        /* koyu zeminde kalem izi (tebeşir metin 7.96:1) */
+    --color-danger: #ff7f9c;
+    --color-danger-soft: #3a1830;
+    --color-success: #7ee0b5;
+    --color-focus: #ffb199;
 
-    --margin-note: #e58c84;
-    --margin-question: #f2d85c;
-    --margin-announcement: #8fd1ae;
+    --margin-note: #a99bff;
+    --margin-question: #ff8a70;
+    --margin-announcement: #f2c14e;
 
-    --shadow-page: 0 1px 0 rgb(0 0 0 / 0.2), 0 10px 30px -14px rgb(0 0 0 / 0.6);
-    --shadow-lift: 0 2px 0 rgb(0 0 0 / 0.25), 0 20px 44px -18px rgb(0 0 0 / 0.7);
+    --shadow-page: 0 1px 0 rgb(0 0 0 / 0.25), 0 10px 30px -14px rgb(0 0 0 / 0.65);
+    --shadow-lift: 0 2px 0 rgb(0 0 0 / 0.3), 0 20px 44px -18px rgb(0 0 0 / 0.75);
 }
 
 /* 3: Tailwind'e bağla */
@@ -98,6 +107,7 @@
     --color-brand-soft: var(--color-brand-soft);
     --color-highlight: var(--color-highlight);
     --color-highlight-ink: var(--color-highlight-ink);
+    --color-marker: var(--color-marker);
     --color-danger: var(--color-danger);
     --color-danger-soft: var(--color-danger-soft);
     --color-success: var(--color-success);
@@ -117,6 +127,19 @@
     html {
         -webkit-text-size-adjust: 100%;
         text-rendering: optimizeLegibility;
+        /* Tarayıcının kendi yüzeyleri de paletten: onay kutuları, kaydırma çubuğu, imleç */
+        accent-color: var(--color-brand);
+        scrollbar-color: var(--color-border-strong) transparent;
+    }
+
+    input,
+    textarea {
+        caret-color: var(--color-highlight);
+    }
+
+    a {
+        text-underline-offset: 0.18em;
+        text-decoration-thickness: 1.5px;
     }
 
     body {
@@ -138,8 +161,8 @@
     }
 
     ::selection {
-        background: color-mix(in oklab, var(--color-highlight) 70%, transparent);
-        color: var(--color-highlight-ink);
+        background: var(--color-marker);
+        color: var(--color-ink);
     }
 
     [x-cloak] {
@@ -175,8 +198,8 @@
         background-image: linear-gradient(
             100deg,
             transparent 0.25em,
-            color-mix(in oklab, var(--color-highlight) 85%, transparent) 0.4em,
-            color-mix(in oklab, var(--color-highlight) 70%, transparent) calc(100% - 0.4em),
+            var(--color-marker) 0.4em,
+            color-mix(in oklab, var(--color-marker) 85%, transparent) calc(100% - 0.4em),
             transparent calc(100% - 0.25em)
         );
         background-repeat: no-repeat;

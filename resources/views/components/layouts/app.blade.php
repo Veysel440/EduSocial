@@ -40,10 +40,10 @@
                 </div>
                 <div class="flex items-center gap-1 px-1">
                     <button type="button" x-data="theme" x-on:click="toggle()" class="inline-flex h-9 items-center gap-2 rounded-full px-3 text-[13px] font-semibold text-muted hover:bg-surface hover:text-ink"
-                        x-bind:aria-label="dark ? 'Defter moduna geç' : 'Kara Tahta moduna geç'">
+                        x-bind:aria-label="dark ? 'Defter moduna geç' : 'Gece moduna geç'">
                         <template x-if="dark"><x-ui.icon name="sun" :size="17" /></template>
                         <template x-if="!dark"><x-ui.icon name="moon" :size="17" /></template>
-                        <span x-text="dark ? 'Defter' : 'Kara Tahta'">Kara Tahta</span>
+                        <span x-text="dark ? 'Defter' : 'Gece'">Gece</span>
                     </button>
                     <form method="POST" action="{{ route('logout') }}" class="ml-auto">
                         @csrf
@@ -70,7 +70,7 @@
     {{-- Mobil alt gezinme --}}
     <nav class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-rule bg-surface/95 backdrop-blur md:hidden" aria-label="Ana gezinme">
         @foreach ([['feed', 'home', 'Akış'], ['explore', 'compass', 'Keşfet'], ['notifications.index', 'bell', 'Bildirim'], ['messages.index', 'mail', 'Mesaj'], ['bookmarks', 'notebook', 'Defter']] as [$r, $i, $l])
-            <a href="{{ route($r) }}" class="flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold {{ request()->routeIs($r) ? 'text-brand dark:text-highlight' : 'text-muted' }}" @if (request()->routeIs($r)) aria-current="page" @endif>
+            <a href="{{ route($r) }}" class="flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold {{ request()->routeIs($r) ? 'text-brand' : 'text-muted' }}" @if (request()->routeIs($r)) aria-current="page" @endif>
                 <x-ui.icon :name="$i" :size="21" />{{ $l }}
             </a>
         @endforeach

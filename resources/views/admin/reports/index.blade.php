@@ -45,9 +45,9 @@
                             <x-ui.badge tone="danger" icon="ban">askıda</x-ui.badge>
                         @endif
                         @if ($subject instanceof \App\Models\Post)
-                            <a href="{{ route('posts.show', $subject) }}" class="ml-auto text-[13px] font-semibold text-brand hover:underline dark:text-highlight">Gönderiyi aç</a>
+                            <a href="{{ route('posts.show', $subject) }}" class="ml-auto text-[13px] font-semibold text-brand hover:underline">Gönderiyi aç</a>
                         @elseif ($subject instanceof \App\Models\User)
-                            <a href="{{ route('profile.show', $subject) }}" class="ml-auto text-[13px] font-semibold text-brand hover:underline dark:text-highlight">Profili aç</a>
+                            <a href="{{ route('profile.show', $subject) }}" class="ml-auto text-[13px] font-semibold text-brand hover:underline">Profili aç</a>
                         @endif
                     </header>
 

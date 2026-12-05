@@ -6,7 +6,7 @@
     <h3 class="font-display mt-4 text-xl font-semibold text-ink">{{ $title }}</h3>
     <div class="mx-auto mt-1.5 max-w-sm text-[14.5px] text-muted">{{ $slot }}</div>
     @if ($note)
-        <p class="font-display mt-4 text-[17px] italic text-brand dark:text-highlight">{{ $note }}</p>
+        <p class="font-display mt-4 text-[17px] italic text-brand">{{ $note }}</p>
     @endif
     @isset($actions)<div class="mt-5 flex justify-center gap-2">{{ $actions }}</div>@endisset
 </div>

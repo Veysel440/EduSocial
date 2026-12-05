@@ -1,0 +1,77 @@
+# EduSocial — Mimari Kararlar (Claude × ChatGPT tasarım incelemesi)
+
+Tarih: 2026-12-05. Kaynak: [01-inceleme-raporu.md](01-inceleme-raporu.md).
+
+Rapor ChatGPT'ye ikinci kıdemli mühendis rolüyle sunuldu ve iki turda tartışıldı. Aşağıdaki tablo ortak kararları gösteriyor.
+
+## Bağlamın değiştirdiği kararlar
+
+Proje **canlıda değil**: tek commit var, SQLite kullanılıyor, gerçek kullanıcı verisi yok. Bu yüzden ChatGPT'nin ilk turda önerdiği şu adımlar gereksiz mühendislik olarak geri çekildi:
+- Kademeli yükseltme (11 → 12 → 13)
+- Expand–Migrate–Contract ve migration map tablosu
+- Spatie paketini şimdiden kurmak
+
+Uygulama gerçek öğrencilere açılmadan önce bu konular yeniden değerlendirilmeli.
+
+## Karar tablosu
+
+| ID | Karar | Durum | Kimin itirazıyla |
+|---|---|---|---|
+| M01 | Güvenlik yamaları yükseltmeden önce yapılır | Uzlaşıldı | |
+| M02 | Test ve CI her fazda yer alır, sona bırakılmaz | Uzlaşıldı | ChatGPT (ilk planda Faz 6'daydı) |
+| M03 | Laravel 13 + PHP 8.4 | Uzlaşıldı | |
+| M04 | Laravel doğrudan 11 → 13 yükseltilir; 12 ve 13 yükseltme notları okunur | Uzlaşıldı | Claude (kademeli yükseltmeye karşı) |
+| M05–M06 | Tek değerli `user_type` enum'u yerine **kitle rolleri pivot tablosu** kullanılır (bir kişi hem mezun hem eğitimci olabilir) | Uzlaşıldı | ChatGPT |
+| M07–M08 | Personel yetkisi `users.staff_role` backed enum'unda tutulur (`none`, `moderator`, `admin`). Adlandırılmış Gate'ler ve Policy kullanılır, **`Gate::before` yok**. Spatie okul kapsamlı yetki gerektiğinde gelir | Uzlaşıldı | Claude (Spatie'ye karşı), ChatGPT (`is_admin`'e karşı) |
+| M09 | Eğitimci rolü kayıtta seçilse bile **doğrulanmadan** ayrıcalık vermez | Uzlaşıldı | |
+| M10 | Rotalar alanlara göre ayrılır (`web.php`, `admin.php`). Ad çakışması olmaz, `route:cache` çalışır | Uzlaşıldı | ChatGPT (tek dosyaya karşı) |
+| M11–M12 | Beğeni ve yer imi tek kaynaktır, **idempotent PUT/DELETE** ile yönetilir (toggle yok) | Uzlaşıldı | ChatGPT |
+| M13 | Kararlı sıralı cursor pagination (`created_at` + `id`), `withCount`, eager load | Uzlaşıldı | |
+| M14 | Bootstrap, Sass ve Tailwind 3 kalkar; **Tailwind 4 + Vite 7** gelir | Uzlaşıldı | |
+| M15 / M32 | `laravel/ui` → **Fortify** bu sprintte yapılır, geçici bir auth katmanı yazılmaz | Uzlaşıldı | ChatGPT (`laravel/ui` L13 desteklemiyor, doğrulandı) |
+| M16–M17 | Blade + Alpine temel alınır; Livewire 4 sonraki sprintte, gerekli ekranlara seçici olarak eklenir | Uzlaşıldı | Claude (ertelemeyi önerdi) |
+| M18 | Tek gerçekleştirimi olan 16 arayüz kaldırılır; yan etkili işler Action sınıflarına taşınır | Uzlaşıldı | |
+| M19–M20 | Laravel Notifications (database kanalı). Eski tablodan veri taşıyan idempotent ve basit bir migration yazılır | Uzlaşıldı | Claude |
+| M21–M22 | **Çocuk güvenliği ve moderasyon lansman engelleyicidir** | Uzlaşıldı | ChatGPT (en güçlü itirazı) |
+| M23 | Reverb ertelendi; mesajlaşma önce HTTP üzerinden doğru çalışmalı | Ertelendi | |
+| M24–M25 | **Defter 2.0** tasarım dili, merkezi token'lar ve Blade bileşen kataloğu | Uzlaşıldı | |
+| M26 | Her faz ölçülebilir kapanış kriterleriyle kapanır | Uzlaşıldı | ChatGPT |
+| M27 | MVP'de yetişkin–reşit olmayan arası genel DM tamamen kapalıdır (merkezi `MessagePolicy::send`) | Uzlaşıldı | |
+| M28 | Beğeni ve yer imi Alpine ile iyimser UI kullanır: hata olursa geri alınır, sunucunun döndürdüğü sayı esas alınır | Uzlaşıldı | |
+| M29 | Kartın solundaki **kenar boşluğu çizgisi** (margin line) marka imzası olur; gönderi türünü renk + ikon + etiketle kodlar | Uzlaşıldı | Claude önerdi |
+| M30 | Fraunces (başlık) + Instrument Sans (gövde) | Uzlaşıldı | |
+| M31 | CI başlangıçta SQLite ile çalışır | Uzlaşıldı | |
+
+## Bu sprintin kapsamı
+
+- Test iskeleti ve güvenlik regresyon testleri, GitHub Actions
+- K1–K9 güvenlik bulguları + mass assignment, unique kısıtlar, CSRF
+- StaffRole enum, Gate ve Policy; kitle rolleri pivot tablosu
+- Doğruluk hataları ve sayfalama
+- Laravel 13, PHP 8.4, Fortify (temel), Tailwind 4, Vite 7
+- Tasarım token'ları, Blade bileşen kataloğu ve `/tasarim` katalog sayfası
+
+## Sonraki sprint (lansman engelleyiciler dahil)
+
+- Veli–öğrenci bağı (`guardian_links`), yaş kategorisi ve doğrulama
+- Şikâyet, engelleme, moderasyon vakaları, audit log
+- Fortify 2FA (personel için zorunlu), e-posta doğrulama
+- Livewire 4 (akış, gönderi oluşturma, yorum, yönetim tabloları)
+- Bütün ekranların Defter 2.0 ile yeniden tasarımı, Kara Tahta modunun ekran ekran doğrulanması
+- KVKK: aydınlatma metni, veri dışa aktarma, hesap silme
+
+## Ölçülebilir kabul kriterleri (bu sprint)
+
+| Kontrol | Hedef |
+|---|---|
+| Misafirin admin uçlarına erişimi | Giriş sayfasına yönlenir |
+| Personel olmayan kullanıcının admin uçlarına erişimi | 403 |
+| Başkasının gönderisini, mesajını veya bildirimini değiştirme | 403, veritabanı değişmez |
+| Kullanıcı arama JSON'u | Yalnız `id`, `name`, `avatar_url` |
+| Kayıt veya profil isteğinden `staff_role` atama | Mümkün değil |
+| XSS girdisi | Metin olarak görünür, çalışmaz |
+| Aynı beğeninin iki kez PUT edilmesi | Tek kayıt oluşur |
+| Akış sorgu sayısı (20 gönderi) | ≤ 8 |
+| `php artisan route:cache` | Başarılı |
+| Görsel yükleme | Yalnız jpg/png/webp, en çok 4 MB, UUID adıyla `storage` altına |
+| Kontrast (metin) | ≥ 4.5:1 (ChatGPT ölçümü: ikincil metin 5.13, vurgu 9.95) |

@@ -2,41 +2,32 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Http\Requests\StoreCommentRequest;
 use App\Models\Comment;
 use App\Models\Post;
-use Illuminate\Support\Facades\Auth;
-use App\Models\Notification;
+use App\Notifications\PostCommented;
+use Illuminate\Http\RedirectResponse;
+
 class CommentController extends Controller
 {
-    public function show($id)
+    public function store(StoreCommentRequest $request, Post $post): RedirectResponse
     {
-        $post = Post::with('comments.users')->findOrFail($id);
-        return view('posts.show', compact('post'));
+        $comment = new Comment($request->validated());
+        $comment->user()->associate($request->user());
+        $post->comments()->save($comment);
+
+        if ($post->user_id !== $request->user()->id) {
+            $post->user->notify(new PostCommented($request->user(), 'post', $post->id));
+        }
+
+        return redirect()->to(route('posts.show', $post).'#yorum-'.$comment->id)->with('status', 'Yorumun eklendi.');
     }
-    public function store(Request $request)
+
+    public function destroy(Comment $comment): RedirectResponse
     {
-        $request->validate([
-            'post_id' => 'required|exists:posts,id',
-            'comment_text' => 'required|string|max:500',
-        ]);
+        $this->authorize('delete', $comment);
+        $comment->delete();
 
-        $comment = Comment::create([
-            'post_id' => $request->post_id,
-            'user_id' => auth()->id(),
-            'comment_text' => $request->comment_text,
-        ]);
-
-        Notification::create([
-            'user_id' => $comment->post->user_id,
-            'notification_text' => Auth::user()->name . ' gönderinize yorum yaptı: "' . $comment->content . '"',
-        ]);
-
-
-        return response()->json([
-            'status' => 'success',
-            'message' => 'Yorumunuz başarıyla eklendi.',
-            'comments' => $comment
-        ]);
+        return back()->with('status', 'Yorum kaldırıldı.');
     }
 }

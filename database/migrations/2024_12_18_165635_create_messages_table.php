@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('sender_id')->constrained('users')->onDelete('cascade');
             $table->foreignId('receiver_id')->constrained('users')->onDelete('cascade');
             $table->text('message_text');
-            $table->boolean('read_status')->default(false)->after('message_text');
+            $table->boolean('read_status')->default(false);
             $table->timestamps();
         });
     }

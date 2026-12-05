@@ -1,4 +1,238 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/*
+ * EduSocial — Defter 2.0 tasarım sistemi
+ * Kararlar: docs/02-kararlar.md (M24, M25, M29, M30). Katalog: /tasarim
+ *
+ * Katmanlar:
+ *  1. Ham palet (--paper-*, --ink-*, ...): yalnız bu dosyada kullanılır.
+ *  2. Semantik token'lar (--color-canvas, --color-ink, ...): bileşenler bunları kullanır;
+ *     Kara Tahta (karanlık) modu yalnız bu katmanı değiştirir.
+ *  3. Tailwind @theme: semantik token'ları yardımcı sınıflara (bg-canvas, text-ink...) bağlar.
+ */
+@import 'tailwindcss';
+@import '@fontsource-variable/fraunces/opsz.css';
+@import '@fontsource-variable/fraunces/opsz-italic.css';
+@import '@fontsource-variable/instrument-sans';
 
+@source '../views';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* 1 + 2: açık mod (Defter) */
+:root {
+    color-scheme: light;
+
+    --color-canvas: #f7f5ef;        /* kâğıt */
+    --color-surface: #fffefb;       /* sayfa */
+    --color-surface-sunk: #efece3;  /* kâğıt gölgesi, girdi zemini */
+    --color-ink: #242d29;           /* mürekkep, ana metin  (canvas üzerinde 13.2:1) */
+    --color-muted: #5d6b64;         /* ikincil metin        (canvas üzerinde 5.13:1) */
+    --color-faint: #8a958f;         /* yalnız dekoratif / büyük metin */
+    --color-rule: #d9ded6;          /* defter çizgisi, ayırıcı (dekoratif) */
+    --color-border: #b9c2bb;        /* form kenarları (anlamlı kontrol, 3:1 hedefi koyu sürümde) */
+    --color-border-strong: #7d8a83; /* girdi kenarı, canvas üzerinde ≥3:1 */
+
+    --color-brand: #20483e;         /* tahta yeşili: birincil eylem, başlık */
+    --color-brand-ink: #f7f5ef;     /* brand üzerindeki metin */
+    --color-brand-soft: #dce8dd;    /* adaçayı: seçili gezinme, etiket zemini */
+    --color-highlight: #f2d85c;     /* fosforlu kalem: vurgu, soru */
+    --color-highlight-ink: #242d29;
+    --color-danger: #a43c36;        /* tuğla: hata, silme */
+    --color-danger-soft: #f6e3e0;
+    --color-success: #2f6b4f;
+    --color-focus: #1d6fb8;         /* odak halkası: her iki zeminde ayırt edilir */
+
+    /* Defter kenar çizgisi (margin line) — gönderi türü; anlam ayrıca ikon + etiketle verilir */
+    --margin-note: #c2554d;
+    --margin-question: #d9b52c;
+    --margin-announcement: #20483e;
+
+    --shadow-page: 0 1px 0 rgb(36 45 41 / 0.04), 0 8px 24px -12px rgb(36 45 41 / 0.18);
+    --shadow-lift: 0 2px 0 rgb(36 45 41 / 0.05), 0 18px 40px -18px rgb(36 45 41 / 0.32);
+}
+
+/* Kara Tahta (karanlık) modu: yalnız semantik katman değişir */
+[data-theme='dark'] {
+    color-scheme: dark;
+
+    --color-canvas: #18241f;
+    --color-surface: #1f2e28;
+    --color-surface-sunk: #15201b;
+    --color-ink: #f1efe6;           /* tebeşir (canvas üzerinde 14.6:1) */
+    --color-muted: #a9b8b0;         /* (canvas üzerinde 7.6:1) */
+    --color-faint: #7b8c84;
+    --color-rule: #2c3d36;
+    --color-border: #3a4d45;
+    --color-border-strong: #6f847a;
+
+    --color-brand: #f2d85c;         /* tahtada birincil eylem tebeşir sarısı */
+    --color-brand-ink: #18241f;
+    --color-brand-soft: #2a4038;
+    --color-highlight: #f2d85c;
+    --color-highlight-ink: #18241f;
+    --color-danger: #f0958c;
+    --color-danger-soft: #3a2522;
+    --color-success: #8fd1ae;
+    --color-focus: #8cc4ff;
+
+    --margin-note: #e58c84;
+    --margin-question: #f2d85c;
+    --margin-announcement: #8fd1ae;
+
+    --shadow-page: 0 1px 0 rgb(0 0 0 / 0.2), 0 10px 30px -14px rgb(0 0 0 / 0.6);
+    --shadow-lift: 0 2px 0 rgb(0 0 0 / 0.25), 0 20px 44px -18px rgb(0 0 0 / 0.7);
+}
+
+/* 3: Tailwind'e bağla */
+@theme inline {
+    --color-canvas: var(--color-canvas);
+    --color-surface: var(--color-surface);
+    --color-surface-sunk: var(--color-surface-sunk);
+    --color-ink: var(--color-ink);
+    --color-muted: var(--color-muted);
+    --color-faint: var(--color-faint);
+    --color-rule: var(--color-rule);
+    --color-line: var(--color-border);
+    --color-line-strong: var(--color-border-strong);
+    --color-brand: var(--color-brand);
+    --color-brand-ink: var(--color-brand-ink);
+    --color-brand-soft: var(--color-brand-soft);
+    --color-highlight: var(--color-highlight);
+    --color-highlight-ink: var(--color-highlight-ink);
+    --color-danger: var(--color-danger);
+    --color-danger-soft: var(--color-danger-soft);
+    --color-success: var(--color-success);
+    --color-focus: var(--color-focus);
+
+    --font-display: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
+    --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+
+    --radius-card: 0.875rem;
+    --radius-control: 0.625rem;
+
+    --shadow-page: var(--shadow-page);
+    --shadow-lift: var(--shadow-lift);
+}
+
+@layer base {
+    html {
+        -webkit-text-size-adjust: 100%;
+        text-rendering: optimizeLegibility;
+    }
+
+    body {
+        @apply bg-canvas font-sans text-ink antialiased;
+        font-size: 15.5px;
+        line-height: 1.6;
+    }
+
+    /* Başlıklarda Fraunces'ın optik boyutu ve "yumuşaklık" ekseni */
+    .font-display {
+        font-variation-settings: 'SOFT' 50, 'WONK' 0;
+        letter-spacing: -0.015em;
+    }
+
+    :focus-visible {
+        outline: 2.5px solid var(--color-focus);
+        outline-offset: 2px;
+        border-radius: 4px;
+    }
+
+    ::selection {
+        background: color-mix(in oklab, var(--color-highlight) 70%, transparent);
+        color: var(--color-highlight-ink);
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+}
+
+@layer components {
+    /* İmza 1 — Defter kenar çizgisi: kartın solunda türü kodlayan ince çizgi */
+    .margin-card {
+        position: relative;
+        background: var(--color-surface);
+        border: 1px solid var(--color-rule);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-page);
+        padding-left: 1.5rem;
+    }
+    .margin-card::before {
+        content: '';
+        position: absolute;
+        inset-block: 1rem;
+        left: 0.75rem;
+        width: 2.5px;
+        border-radius: 2px;
+        background: var(--margin, var(--margin-note));
+    }
+    .margin-note { --margin: var(--margin-note); }
+    .margin-question { --margin: var(--margin-question); }
+    .margin-announcement { --margin: var(--margin-announcement); }
+
+    /* İmza 2 — Fosforlu kalem: sınırlı kullanım, düzen kaydırmaz (yalnız arka plan) */
+    .highlight {
+        background-image: linear-gradient(
+            100deg,
+            transparent 0.25em,
+            color-mix(in oklab, var(--color-highlight) 85%, transparent) 0.4em,
+            color-mix(in oklab, var(--color-highlight) 70%, transparent) calc(100% - 0.4em),
+            transparent calc(100% - 0.25em)
+        );
+        background-repeat: no-repeat;
+        background-size: 100% 0.62em;
+        background-position: 0 88%;
+        padding-inline: 0.12em;
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+    }
+    .highlight-draw {
+        background-size: 0% 0.62em;
+        transition: background-size 420ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+    .group:hover .highlight-draw,
+    .group:focus-visible .highlight-draw,
+    .highlight-draw.is-on {
+        background-size: 100% 0.62em;
+    }
+
+    /* İmza 3 — Çizgili kâğıt: yalnız yazma alanlarında; satırlar metin satırına hizalı */
+    .ruled {
+        --ruled-lh: 1.75rem;
+        line-height: var(--ruled-lh);
+        background-image: repeating-linear-gradient(
+            to bottom,
+            transparent 0,
+            transparent calc(var(--ruled-lh) - 1px),
+            var(--color-rule) calc(var(--ruled-lh) - 1px),
+            var(--color-rule) var(--ruled-lh)
+        );
+        background-attachment: local;
+        background-position: 0 calc(0.5rem - 1px);
+    }
+
+    /* Kareli kâğıt dokusu: yalnız boş durum ve başlık alanlarında, metnin arkasında değil */
+    .graph-paper {
+        background-image:
+            linear-gradient(var(--color-rule) 1px, transparent 1px),
+            linear-gradient(90deg, var(--color-rule) 1px, transparent 1px);
+        background-size: 22px 22px;
+        background-position: -1px -1px;
+    }
+
+    .eyebrow {
+        @apply text-[11px] font-semibold tracking-[0.14em] text-muted uppercase;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+    .highlight-draw {
+        background-size: 100% 0.62em;
+    }
+}

@@ -1,0 +1,22 @@
+<x-layouts.app title="Profili düzenle">
+    <x-ui.page-header eyebrow="Hesap" title="Profilin" />
+    <form method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data" class="space-y-5 rounded-[var(--radius-card)] border border-rule bg-surface p-6 shadow-page">
+        @csrf @method('PUT')
+        <div class="flex items-center gap-4">
+            <x-ui.avatar :user="$user" :size="64" />
+            <x-ui.field label="Profil fotoğrafı" name="profile_picture" hint="JPG, PNG veya WebP; en çok 4 MB." class="flex-1">
+                <x-ui.input name="profile_picture" type="file" accept="image/jpeg,image/png,image/webp" class="h-auto py-2" />
+            </x-ui.field>
+        </div>
+        <div class="grid gap-5 sm:grid-cols-2">
+            <x-ui.field label="Ad soyad" name="name"><x-ui.input name="name" :value="$user->name" required /></x-ui.field>
+            <x-ui.field label="E-posta" name="email"><x-ui.input name="email" type="email" :value="$user->email" required /></x-ui.field>
+        </div>
+        <x-ui.field label="Sınıf veya bölüm" name="class_or_department"><x-ui.input name="class_or_department" :value="$user->class_or_department" placeholder="ör. 11-B, Bilgisayar Mühendisliği" /></x-ui.field>
+        <x-ui.field label="Hakkımda" name="about" hint="En çok 500 karakter."><x-ui.textarea name="about" :value="$user->about" rows="4" maxlength="500" ruled /></x-ui.field>
+        <div class="flex justify-end gap-2 border-t border-rule pt-4">
+            <x-ui.button variant="ghost" :href="route('profile.show', $user)">Vazgeç</x-ui.button>
+            <x-ui.button icon="check">Kaydet</x-ui.button>
+        </div>
+    </form>
+</x-layouts.app>

@@ -1,66 +1,74 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# EduSocial
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Öğrenci, mezun, veli ve eğitimcileri aynı kampüs akışında buluşturan sosyal öğrenme platformu.
+Arayüz **Defter 2.0** tasarım sistemiyle yazıldı; katalog uygulama içinde `/tasarim` adresindedir.
 
-## About Laravel
+| Katman | Teknoloji |
+| --- | --- |
+| Sunucu | PHP 8.4, Laravel 13, Fortify (kimlik doğrulama) |
+| Ön yüz | Blade bileşenleri, Tailwind CSS 4, Alpine.js 3, Vite 7 |
+| Yazı tipleri | Fraunces (başlık), Instrument Sans (gövde) — yerel paket, CDN yok |
+| Kalite | PHPUnit 12, Larastan (seviye 5), Pint, GitHub Actions |
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Belgeler
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- [docs/01-inceleme-raporu.md](docs/01-inceleme-raporu.md) — eski kod tabanının incelemesi, bulunan güvenlik açıkları ve hatalar
+- [docs/02-kararlar.md](docs/02-kararlar.md) — ChatGPT ile yapılan mimari tartışmanın karar kaydı (M01–M32), sprint kapsamı ve sonraki adımlar
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Kurulum
 
-## Learning Laravel
+```powershell
+composer install
+npm install
+copy .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+php artisan storage:link
+npm run build
+```
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+`.env.example` varsayılan olarak SQLite kullanır (`APP_LOCALE=tr`, `APP_TIMEZONE=Europe/Istanbul`).
+MySQL kullanacaksanız `DB_CONNECTION=mysql` ve bağlantı bilgilerini girin.
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+### PHP eklentileri
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+SQLite ve görsel doğrulama için `pdo_sqlite`, `sqlite3` ve `gd` eklentileri gerekir. `php.ini`'de kapalıysa
+`php.ps1` sarmalayıcısı bunları geçici olarak açar:
 
-## Laravel Sponsors
+```powershell
+.\php.ps1 artisan migrate --seed
+.\php.ps1 vendor/bin/phpunit
+.\php.ps1 serve 8000
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+`php artisan serve` alt sürece eklenti bayraklarını aktarmadığı için `php.ps1 serve` PHP'nin yerleşik sunucusunu doğrudan çalıştırır.
+Herd kullanıyorsanız site `http://edusocial.test` adresinden de açılır.
 
-### Premium Partners
+## Demo hesapları
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+`DatabaseSeeder` yalnız production dışında çalışır. Tüm parolalar `password`.
 
-## Contributing
+| E-posta | Rol |
+| --- | --- |
+| admin@edusocial.test | Yönetici + doğrulanmış eğitimci |
+| ogretmen@edusocial.test | Eğitimci (doğrulanmamış: duyuru paylaşamaz) |
+| ogrenci@edusocial.test | Öğrenci (yalnız öğrencilerle mesajlaşabilir) |
+| mezun@edusocial.test | Mezun |
+| veli@edusocial.test | Veli |
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Yetki modeli
 
-## Code of Conduct
+- **Kitle rolü** (`audience_role_user`): öğrenci, mezun, veli, eğitimci. Bir kullanıcının birden çok rolü olabilir; eğitimci rolü yönetici doğrulaması ister.
+- **Personel rolü** (`users.staff_role`): yok, moderatör, yönetici. Kayıt formundan atanamaz.
+- Yetenekler adlandırılmış Gate'lerdir: `access-admin`, `moderate-content`, `manage-users`. Gönderi, yorum ve mesaj kuralları Policy sınıflarındadır.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Kontroller
 
-## Security Vulnerabilities
+```powershell
+vendor/bin/pint --test
+vendor/bin/phpstan analyse --memory-limit=1G
+.\php.ps1 vendor/bin/phpunit
+npm run build
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Aynı adımlar `.github/workflows/ci.yml` içinde her push ve PR'da çalışır (ek olarak `route:cache`, `composer audit`, `npm audit`).

@@ -2,38 +2,41 @@
 
 namespace App\Http\Controllers;
 
-use App\Contracts\ProfileServiceInterface;
 use App\Http\Requests\UpdateProfileRequest;
 use App\Models\Post;
-use App\Services\ProfileService;
+use App\Models\User;
+use App\Services\MediaStore;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
 
 class ProfileController extends Controller
 {
-    protected ProfileServiceInterface $profileService;
-
-    public function __construct(ProfileServiceInterface $profileService)
+    public function show(Request $request, User $user): View
     {
-        $this->profileService = $profileService;
+        $user->load('audienceRoles')->loadCount('posts');
+
+        $posts = Post::query()->forFeed($request->user())->whereBelongsTo($user)->cursorPaginate(20);
+
+        return view('profile.show', compact('user', 'posts'));
     }
 
-    public function show()
+    public function edit(Request $request): View
     {
-        $user = Auth::user();
+        return view('profile.edit', ['user' => $request->user()]);
+    }
 
-        if (!$user) {
-            return redirect()->route('login')->with('error', 'Lütfen giriş yapın.');
+    public function update(UpdateProfileRequest $request, MediaStore $media): RedirectResponse
+    {
+        $user = $request->user();
+        $user->fill($request->safe()->except('profile_picture'));
+
+        if ($request->hasFile('profile_picture')) {
+            $user->profile_picture = $media->replace($user->profile_picture, $request->file('profile_picture'), 'avatars');
         }
 
-        $posts = Post::where('user_id', $user->id)->get();
-        return view('profile.index', compact('user', 'posts'));
-    }
+        $user->save();
 
-    public function updateProfile(UpdateProfileRequest $request)
-    {
-        $this->profileService->update(auth()->user(), $request->validated());
-
-        return redirect()->route('profile')->with('success', 'Profil başarıyla güncellendi!');
+        return redirect()->route('profile.show', $user)->with('status', 'Profilin güncellendi.');
     }
 }

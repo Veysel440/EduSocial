@@ -2,43 +2,57 @@
 
 namespace Database\Factories;
 
+use App\Enums\AudienceRole;
+use App\Enums\StaffRole;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
-/**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\User>
- */
+/** @extends Factory<User> */
 class UserFactory extends Factory
 {
-    /**
-     * The current password being used by the factory.
-     */
     protected static ?string $password;
 
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
     public function definition(): array
     {
         return [
-            'name' => fake()->name(),
+            'name' => fake('tr_TR')->name(),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
-            'remember_token' => Str::random(10),
+            'about' => null,
+            'class_or_department' => null,
         ];
     }
 
-    /**
-     * Indicate that the model's email address should be unverified.
-     */
-    public function unverified(): static
+    /** Kitle rolü varsayılan olarak yok; testler ihtiyaç duyduğu rolü açıkça ekler. */
+    public function student(): static
     {
-        return $this->state(fn (array $attributes) => [
-            'email_verified_at' => null,
-        ]);
+        return $this->role(AudienceRole::Student);
+    }
+
+    public function role(AudienceRole $role, bool $verified = true): static
+    {
+        return $this->afterCreating(fn (User $user) => $this->attachRole($user, $role, $verified));
+    }
+
+    public function staff(StaffRole $role): static
+    {
+        return $this->afterCreating(function (User $user) use ($role) {
+            $user->forceFill(['staff_role' => $role])->save();
+        });
+    }
+
+    public function admin(): static
+    {
+        return $this->staff(StaffRole::Admin);
+    }
+
+    private function attachRole(User $user, AudienceRole $role, bool $verified): void
+    {
+        $m = $user->audienceRoles()->firstOrNew(['role' => $role->value]);
+        $m->verified_at = $verified ? now() : null;
+        $m->save();
+        $user->unsetRelation('audienceRoles');
     }
 }

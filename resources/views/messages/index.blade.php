@@ -1,302 +1,84 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mesajlar</title>
-    <link rel="stylesheet" type="text/css" href="{{ asset('css/home/home.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('css/message/messages.css') }}">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-    <link href="https://fonts.googleapis.com/css?family=Roboto&display=swap" rel="stylesheet">
-    <style>
-        /* General Styles */
-        body {
-            font-family: 'Roboto', sans-serif;
-            margin: 0;
-            padding: 0;
-            background-color: #1a2a44; /* Lacivert arka plan */
-            color: #fff; /* Beyaz metin */
-        }
+<x-layouts.app title="Mesajlar" :wide="true">
+    <x-ui.page-header eyebrow="Birebir" title="Mesajlar" />
 
-        h3 {
-            color: #fff;
-            font-size: 1.5em;
-        }
-
-        /* Left Menu (for sidebar) */
-        .flexcontainer {
-            display: flex;
-            min-height: 100vh;
-            padding: 20px;
-            background-color: #1a2a44; /* Lacivert arka plan */
-        }
-
-        .messages-wrapper {
-            display: flex;
-            flex: 1;
-            gap: 20px;
-        }
-
-        .left-side {
-            flex: 0 0 30%;
-            background-color: #0f1e35; /* Koyu lacivert */
-            padding: 15px;
-            border-radius: 8px;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
-        }
-
-        .right-side {
-            flex: 1;
-            padding: 20px;
-            border-radius: 8px;
-            background-color: #162e4d; /* Lacivert tonunda */
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
-        }
-
-        /* Form Styles */
-        .form-group {
-            margin-bottom: 20px;
-        }
-
-        .form-control {
-            width: 100%;
-            padding: 12px;
-            font-size: 1rem;
-            border: 1px solid #ddd;
-            border-radius: 5px;
-            background-color: #334d73; /* Mavi tonunda */
-            color: #fff;
-        }
-
-        .form-control:focus {
-            background-color: #2d4a66; /* Koyu mavi odak rengi */
-            border-color: #4fa3f7;
-        }
-
-        .btn {
-            background-color: #1d3a56;
-            color: white;
-            border: none;
-            padding: 12px 20px;
-            font-size: 1rem;
-            border-radius: 5px;
-            cursor: pointer;
-            transition: background-color 0.3s;
-        }
-
-        .btn:hover {
-            background-color: #145a86;
-        }
-
-        /* Message List Styles */
-        .messages-list {
-            max-height: 500px;
-            overflow-y: auto;
-        }
-
-        .message {
-            display: flex;
-            padding: 12px;
-            margin-bottom: 10px;
-            background-color: #3a5378; /* Mavi tonunda */
-            border-radius: 8px;
-            border-left: 5px solid #1d3a56; /* Koyu mavi */
-            transition: background-color 0.3s;
-        }
-
-        .message.read {
-            background-color: #334e75; /* Okunmuş mesajlar için daha koyu mavi */
-        }
-
-        .message:hover {
-            background-color: #1f2a3d; /* Hover etkisi */
-        }
-
-        .message-profile {
-            margin-right: 15px;
-        }
-
-        .message-profile img {
-            width: 40px;
-            height: 40px;
-            object-fit: cover;
-            border-radius: 50%;
-        }
-
-        .message-content {
-            flex: 1;
-        }
-
-        .message-time {
-            display: block;
-            font-size: 0.85rem;
-            color: #bbb;
-            margin-top: 5px;
-        }
-
-        /* User Search Dropdown */
-        .user-list {
-            position: absolute;
-            background-color: #2d4a66; /* Koyu mavi dropdown */
-            width: 100%;
-            border: 1px solid #1f2a3d;
-            border-radius: 5px;
-            max-height: 200px;
-            overflow-y: auto;
-            z-index: 9999;
-        }
-
-        .user-list li {
-            padding: 12px;
-            display: flex;
-            align-items: center;
-            cursor: pointer;
-            border-bottom: 1px solid #1f2a3d;
-            color: #fff;
-        }
-
-        .user-list li:hover {
-            background-color: #1f2a3d; /* Hover rengi */
-        }
-
-        .user-list li img {
-            width: 35px;
-            height: 35px;
-            margin-right: 10px;
-            object-fit: cover;
-            border-radius: 50%;
-        }
-
-        /* Styling for empty results */
-        .user-list li.no-result {
-            text-align: center;
-            color: #bbb;
-        }
-
-        /* Remove Divider (the middle line) */
-        .divider {
-            display: none;
-        }
-    </style>
-</head>
-<body>
-
-@include('partials.leftverticalmenu')
-
-<div class="flexcontainer">
-    <div class="messages-wrapper">
-        <div class="left-side">
-            <div class="message-detail">
-                <h3>Mesaj Gönder</h3>
-                <form action="{{ route('messages.store') }}" method="POST" id="message-form">
-                    @csrf
-                    <div class="form-group">
-                        <label for="receiver_id">Kime</label>
-                        <input type="text" name="receiver_id" id="receiver_id" placeholder="Kullanıcı adı" class="form-control" required>
-                        <ul id="user-list" class="user-list"></ul>
-                    </div>
-                    <div class="form-group">
-                        <label for="message_text">Mesaj</label>
-                        <textarea name="message_text" class="form-control" placeholder="Mesajınızı buraya yazın" required></textarea>
-                    </div>
-                    <button type="submit" class="btn btn-primary">Gönder</button>
-                </form>
+    <div class="grid min-h-[560px] overflow-hidden rounded-[var(--radius-card)] border border-rule bg-surface shadow-page md:grid-cols-[300px_1fr]">
+        {{-- Konuşmalar --}}
+        <aside class="border-b border-rule md:border-r md:border-b-0" aria-label="Konuşmalar">
+            <div class="relative border-b border-rule p-3" x-data="peoplePicker(@js(route('people.search')))">
+                <label for="kisi-ara" class="sr-only">Mesaj göndermek için kişi ara</label>
+                <x-ui.icon name="search" :size="17" class="pointer-events-none absolute top-1/2 left-6 -translate-y-1/2 text-muted" />
+                <input id="kisi-ara" type="search" x-model="q" x-on:input.debounce.300ms="search()" x-on:keydown.escape="open = false" placeholder="Yeni konuşma: kişi ara"
+                    class="h-10 w-full rounded-full border border-line bg-canvas pr-3 pl-10 text-[14px] focus:border-focus focus:ring-[3px] focus:ring-focus/25 focus:outline-none" autocomplete="off">
+                <ul x-show="open" x-cloak x-on:click.outside="open = false" class="absolute inset-x-3 top-full z-20 mt-1 max-h-72 overflow-auto rounded-[var(--radius-control)] border border-rule bg-surface p-1 shadow-lift">
+                    <template x-for="p in results" :key="p.id">
+                        <li><a x-bind:href="'{{ route('messages.index') }}?kisi=' + p.id" class="flex items-center gap-2.5 rounded-md px-2.5 py-2 hover:bg-surface-sunk">
+                            <span class="grid h-8 w-8 place-items-center rounded-full bg-brand-soft text-[12px] font-bold" x-text="p.initials"></span>
+                            <span class="min-w-0"><span class="block truncate text-[14px] font-semibold" x-text="p.name"></span><span class="block text-[12px] text-muted" x-text="p.role ?? ''"></span></span>
+                        </a></li>
+                    </template>
+                    <li x-show="results.length === 0" class="px-3 py-2 text-[13px] text-muted">Kimse bulunamadı.</li>
+                </ul>
             </div>
-        </div>
 
-        <div class="right-side">
-            <div class="messages-list">
-                <h3>Mesajlarınız</h3>
-                @foreach($messages as $message)
-                    <div class="message {{ $message->read_status ? 'read' : 'unread' }}" data-id="{{ $message->id }}">
-                        <div class="message-profile">
-                            <img src="{{ $message->sender->profile_picture }}" alt="{{ $message->sender->name }}" class="profile-photo">
-                        </div>
-                        <div class="message-content">
-                            <p><strong>{{ $message->sender->name }}</strong>: {{ $message->message_text }}</p>
-                            <span class="message-time">{{ $message->created_at->diffForHumans() }}</span>
-                        </div>
+            <ul class="max-h-[500px] overflow-y-auto">
+                @forelse ($conversations as $m)
+                    @php $other = $m->sender_id === auth()->id() ? $m->receiver : $m->sender; $unread = $unreadBySender[$other->id] ?? 0; @endphp
+                    <li><a href="{{ route('messages.index', ['kisi' => $other->id]) }}" @if ($partner?->is($other)) aria-current="true" @endif
+                        class="flex items-center gap-3 px-4 py-3 {{ $partner?->is($other) ? 'bg-brand-soft' : 'hover:bg-surface-sunk' }}">
+                        <x-ui.avatar :user="$other" :size="38" />
+                        <span class="min-w-0 flex-1">
+                            <span class="flex items-baseline justify-between gap-2"><span class="truncate text-[14.5px] font-semibold">{{ $other->name }}</span><span class="shrink-0 text-[12px] text-muted">{{ $m->created_at->shortAbsoluteDiffForHumans() }}</span></span>
+                            <span class="block truncate text-[13px] {{ $unread ? 'font-semibold text-ink' : 'text-muted' }}">{{ $m->sender_id === auth()->id() ? 'Sen: ' : '' }}{{ $m->message_text }}</span>
+                        </span>
+                        @if ($unread)<span class="rounded-full bg-danger px-1.5 text-[11px] leading-5 font-bold text-white">{{ $unread }}</span>@endif
+                    </a></li>
+                @empty
+                    <li class="px-5 py-8 text-center text-[14px] text-muted">Henüz konuşma yok. Yukarıdan birini ara.</li>
+                @endforelse
+            </ul>
+        </aside>
+
+        {{-- Seçili konuşma --}}
+        <section class="flex min-h-0 flex-col" aria-label="Konuşma">
+            @if ($partner)
+                <header class="flex items-center gap-3 border-b border-rule px-5 py-3.5">
+                    <x-social.author :user="$partner" :size="36" />
+                </header>
+                <ol class="flex-1 space-y-2 overflow-y-auto bg-canvas/60 px-5 py-5">
+                    @forelse ($thread as $m)
+                        @php $mine = $m->sender_id === auth()->id(); @endphp
+                        <li class="flex {{ $mine ? 'justify-end' : 'justify-start' }}">
+                            <div class="max-w-[78%] rounded-2xl px-3.5 py-2 text-[15px] leading-relaxed shadow-sm {{ $mine ? 'rounded-br-md bg-brand text-brand-ink' : 'rounded-bl-md border border-rule bg-surface' }}">
+                                <p class="whitespace-pre-line break-words">{{ $m->message_text }}</p>
+                                <time class="mt-0.5 block text-right text-[11px] opacity-70" datetime="{{ $m->created_at->toIso8601String() }}">{{ $m->created_at->format('H:i') }}</time>
+                            </div>
+                        </li>
+                    @empty
+                        <li class="font-display py-10 text-center text-[17px] text-muted italic">İlk mesajı yaz.</li>
+                    @endforelse
+                </ol>
+                @if ($sendCheck?->allowed())
+                    <form method="POST" action="{{ route('messages.store', $partner) }}" class="flex items-end gap-2 border-t border-rule p-3">
+                        @csrf
+                        <label for="mesaj" class="sr-only">Mesaj</label>
+                        <textarea id="mesaj" name="message_text" rows="1" required maxlength="2000" placeholder="Mesaj yaz…"
+                            class="max-h-40 min-h-11 flex-1 resize-y rounded-[var(--radius-control)] border border-line-strong bg-surface px-3.5 py-2.5 text-[15px] focus:border-focus focus:ring-[3px] focus:ring-focus/25 focus:outline-none">{{ old('message_text') }}</textarea>
+                        <x-ui.button size="icon" aria-label="Gönder"><x-ui.icon name="send" :size="18" /></x-ui.button>
+                    </form>
+                @else
+                    <p class="flex items-start gap-2.5 border-t border-rule bg-surface-sunk px-5 py-4 text-[14px] text-muted" role="note">
+                        <x-ui.icon name="shield" :size="18" class="mt-0.5 text-success" /> {{ $sendCheck?->message() }}
+                    </p>
+                @endif
+            @else
+                <div class="grid flex-1 place-items-center p-10 text-center">
+                    <div>
+                        <x-ui.icon name="mail" :size="34" class="mx-auto text-faint" />
+                        <p class="font-display mt-3 text-[20px] font-semibold">Bir konuşma seç</p>
+                        <p class="mt-1 text-[14px] text-muted">Ya da soldan yeni birini ara.</p>
                     </div>
-                @endforeach
-            </div>
-        </div>
+                </div>
+            @endif
+        </section>
     </div>
-</div>
-
-<script>
-    document.querySelector('#message-form').addEventListener('submit', function(e) {
-        e.preventDefault();
-
-        const receiverId = document.getElementById('receiver_id').value;
-        const messageText = document.querySelector('textarea[name="message_text"]').value;
-
-        const formData = new FormData();
-        formData.append('receiver_id', receiverId);
-        formData.append('message_text', messageText);
-        formData.append('_token', '{{ csrf_token() }}');
-
-        fetch('{{ route('messages.store') }}', {
-            method: 'POST',
-            body: formData,
-        })
-            .then(response => response.json())
-            .then(data => {
-                if (data.status === 'success') {
-                    alert('Mesaj başarıyla gönderildi!');
-                    document.querySelector('#message-form').reset();
-                    document.getElementById('user-list').innerHTML = '';
-                } else {
-                    alert('Mesaj gönderilirken bir hata oluştu: ' + data.message);
-                }
-            })
-            .catch(error => {
-                console.error('Hata:', error);
-                alert('Mesaj gönderilirken bir hata oluştu!');
-            });
-    });
-
-    document.getElementById('receiver_id').addEventListener('input', function() {
-        const query = this.value;
-
-        if (query.length < 1) {
-            document.getElementById('user-list').innerHTML = '';
-            return;
-        }
-
-        fetch(`/messages/search-users?query=${query}`)
-            .then(response => response.json())
-            .then(data => {
-                const userList = document.getElementById('user-list');
-                userList.innerHTML = '';
-
-                if (data.length > 0) {
-                    data.forEach(user => {
-                        const listItem = document.createElement('li');
-                        const profileImage = document.createElement('img');
-                        profileImage.src = user.profile_picture;
-                        profileImage.alt = user.name;
-
-                        listItem.appendChild(profileImage);
-                        listItem.appendChild(document.createTextNode(user.name));
-                        listItem.setAttribute('data-id', user.id);
-
-                        listItem.addEventListener('click', function() {
-                            document.getElementById('receiver_id').value = user.name;
-                            userList.innerHTML = '';
-                        });
-
-                        userList.appendChild(listItem);
-                    });
-                } else {
-                    const noResult = document.createElement('li');
-                    noResult.textContent = 'Kullanıcı bulunamadı.';
-                    noResult.classList.add('no-result');
-                    userList.appendChild(noResult);
-                }
-            })
-            .catch(error => console.error('Hata:', error));
-    });
-</script>
-
-</body>
-</html>
+</x-layouts.app>

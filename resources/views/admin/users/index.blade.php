@@ -1,68 +1,28 @@
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kullanıcı Yönetimi</title>
-    <link rel="stylesheet" type="text/css" href="{{ asset('css/admin/admin.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/admin/user-management.css') }}">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-</head>
-<body>
-<!-- Sol Menü -->
-@include('admin.partials.sidebar')
-
-<!-- Ana İçerik -->
-<div class="admin-main">
-    <header>
-        <h1>Kullanıcı Yönetimi</h1>
-        <p>Kullanıcı bilgilerini görüntüleyebilir, düzenleyebilir veya silebilirsiniz.</p>
-    </header>
-
-    <!-- Yeni Kullanıcı Ekle Butonu -->
-    <div class="add-user-btn">
-        <a href="{{ route('admin.users.create') }}" class="button"><i class="fas fa-plus"></i> Yeni Kullanıcı Ekle</a>
+<x-layouts.app title="Kullanıcılar" :wide="true">
+    <x-ui.page-header eyebrow="Yönetim" title="Kullanıcılar" />
+    @include('admin._nav')
+    <form method="GET" class="mb-4 flex gap-2" role="search">
+        <label for="uq" class="sr-only">Kullanıcı ara</label>
+        <x-ui.input name="q" id="uq" :value="$q" placeholder="Ad veya e-posta" class="max-w-sm" />
+        <x-ui.button variant="secondary" icon="search">Ara</x-ui.button>
+    </form>
+    <div class="overflow-x-auto rounded-[var(--radius-card)] border border-rule bg-surface shadow-page">
+        <table class="w-full text-left text-[14px]">
+            <thead class="border-b border-rule text-[12px] tracking-wide text-muted uppercase">
+                <tr><th class="px-4 py-3 font-semibold">Kişi</th><th class="px-4 py-3 font-semibold">Kitle</th><th class="px-4 py-3 font-semibold">Yetki</th><th class="px-4 py-3 font-semibold">Gönderi</th><th class="px-4 py-3"><span class="sr-only">İşlem</span></th></tr>
+            </thead>
+            <tbody>
+                @foreach ($users as $u)
+                    <tr class="border-b border-rule last:border-0">
+                        <td class="px-4 py-3"><div class="flex items-center gap-3"><x-ui.avatar :user="$u" :size="32" /><span><span class="block font-semibold">{{ $u->name }}</span><span class="block text-[12.5px] text-muted">{{ $u->email }}</span></span></div></td>
+                        <td class="px-4 py-3"><div class="flex flex-wrap gap-1">@foreach ($u->audienceRoles as $m)<x-ui.badge :tone="$m->verified_at ? 'brand' : 'outline'">{{ $m->role->label() }}@unless ($m->verified_at) ?@endunless</x-ui.badge>@endforeach</div></td>
+                        <td class="px-4 py-3">@if ($u->isStaff())<x-ui.badge tone="highlight" icon="shield">{{ $u->staff_role->label() }}</x-ui.badge>@else<span class="text-muted">—</span>@endif</td>
+                        <td class="px-4 py-3 tabular-nums">{{ $u->posts_count }}</td>
+                        <td class="px-4 py-3 text-right">@can('manage-users')<x-ui.button size="sm" variant="ghost" :href="route('admin.users.edit', $u)">Düzenle</x-ui.button>@endcan</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
     </div>
-
-    @if(session('success'))
-        <div class="alert alert-success">
-            {{ session('success') }}
-        </div>
-    @endif
-
-    <table>
-        <thead>
-        <tr>
-            <th>Profil Resmi</th>
-            <th>İsim</th>
-            <th>Email</th>
-            <th>Kullanıcı Türü</th>
-            <th>Hakkında</th>
-            <th>Sınıf / Bölüm</th>
-            <th>İşlemler</th>
-        </tr>
-        </thead>
-        <tbody>
-        @foreach($users as $user)
-            <tr>
-                <td><img src="{{ $user->profile_picture ? asset('storage/' . $user->profile_picture) : asset('images/default-profile.png') }}" alt="Profil Resmi"></td>
-                <td>{{ $user->name }}</td>
-                <td>{{ $user->email }}</td>
-                <td>{{ $user->user_type }}</td>
-                <td>{{ $user->about }}</td>
-                <td>{{ $user->class_or_department }}</td>
-                <td class="action-buttons">
-                    <a href="{{ route('admin.users.edit', $user->id) }}" class="edit"><i class="fas fa-edit"></i> Düzenle</a>
-                    <form action="{{ route('admin.users.delete', $user->id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Bu kullanıcıyı silmek istediğinizden emin misiniz?');">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="delete"><i class="fas fa-trash-alt"></i> Sil</button>
-                    </form>
-                </td>
-            </tr>
-        @endforeach
-        </tbody>
-    </table>
-</div>
-</body>
-</html>
+    <div class="mt-5">{{ $users->links() }}</div>
+</x-layouts.app>

@@ -6,16 +6,14 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class StoreCommentRequest extends FormRequest
 {
-    public function authorize(): bool
-    {
-        return true;
-    }
-
+    /** @return array<string, mixed> */
     public function rules(): array
     {
-        return [
-            'post_id' => 'required|exists:posts,id',
-            'comment_text' => 'required|string|max:1000',
-        ];
+        return ['comment_text' => ['required', 'string', 'max:500']];
+    }
+
+    public function attributes(): array
+    {
+        return ['comment_text' => 'yorum'];
     }
 }

@@ -2,62 +2,47 @@
 
 namespace App\Http\Controllers;
 
-use App\Contracts\CommentServiceInterface;
-use App\Contracts\NotificationServiceInterface;
-use App\Http\Requests\StoreCommentRequest;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use App\Models\Notification;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Notifications\DatabaseNotification;
+use Illuminate\View\View;
 
 class NotificationController extends Controller
 {
-    protected $notificationService;
-    protected $commentService;
+    public function index(Request $request): View
+    {
+        $notifications = $request->user()->notifications()->latest()->paginate(30);
 
-    public function __construct(
-        NotificationServiceInterface $notificationService,
-        CommentServiceInterface $commentService
-    ) {
-        $this->notificationService = $notificationService;
-        $this->commentService = $commentService;
+        // Bildirimler yalnız kimlik taşır; aktörleri tek sorguda yükle.
+        $actorIds = $notifications->getCollection()->pluck('data.actor_id')->filter()->unique();
+        $actors = User::query()->whereKey($actorIds)->get(['id', 'name', 'profile_picture'])->keyBy('id');
+
+        return view('notifications.index', compact('notifications', 'actors'));
     }
 
-    public function storeNotification($userId, $notificationText)
+    /** Sorgu en baştan oturumdaki kullanıcıyla sınırlı: başkasının bildirimi bulunamaz (K3). */
+    public function read(Request $request, string $notification): RedirectResponse
     {
-        $this->notificationService->store($userId, $notificationText);
+        /** @var DatabaseNotification $item */
+        $item = $request->user()->notifications()->findOrFail($notification);
+        $item->markAsRead();
+
+        $data = $item->data;
+        if (($data['subject_type'] ?? null) === 'post') {
+            return redirect()->route('posts.show', $data['subject_id']);
+        }
+        if (($data['subject_type'] ?? null) === 'conversation') {
+            return redirect()->route('messages.index', ['kisi' => $data['actor_id']]);
+        }
+
+        return back();
     }
 
-    public function showNotifications()
+    public function readAll(Request $request): RedirectResponse
     {
-        $notifications = $this->notificationService->getAllNotificationsByType();
-        return view('notification.index', [
-            'postNotifications' => $notifications['post'],
-            'messageNotifications' => $notifications['message'],
-        ]);
-    }
+        $request->user()->unreadNotifications->markAsRead();
 
-    public function index()
-    {
-        $grouped = $this->notificationService->getUserNotifications(Auth::id());
-        return view('notification.index', [
-            'postNotifications' => $grouped->get('post', collect()),
-            'messageNotifications' => $grouped->get('message', collect()),
-        ]);
-    }
-
-    public function markAsRead($id)
-    {
-        $this->notificationService->markAsRead($id);
-        return response()->json(['status' => 'success', 'message' => 'Bildirim okundu olarak işaretlendi.']);
-    }
-
-    public function storeComment(StoreCommentRequest $request)
-    {
-        $this->commentService->addComment(
-            $request->post_id,
-            $request->comment_text
-        );
-
-        return response()->json(['status' => 'success']);
+        return back()->with('status', 'Tüm bildirimler okundu olarak işaretlendi.');
     }
 }

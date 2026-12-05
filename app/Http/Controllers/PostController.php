@@ -2,86 +2,70 @@
 
 namespace App\Http\Controllers;
 
-use App\Contracts\PostBookmarkServiceInterface;
-use App\Contracts\PostDeleteServiceInterface;
-use App\Contracts\PostLikeServiceInterface;
-use App\Contracts\PostStoreServiceInterface;
-use App\Contracts\PostUpdateServiceInterface;
 use App\Http\Requests\StorePostRequest;
-use App\Models\Post;
-use App\Models\User;
 use App\Http\Requests\UpdatePostRequest;
-use Illuminate\View\View;
+use App\Models\Post;
+use App\Services\MediaStore;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class PostController extends Controller
 {
-    private PostStoreServiceInterface $storeService;
-    private PostUpdateServiceInterface $updateService;
-    private PostDeleteServiceInterface $deleteService;
-    private PostLikeServiceInterface $likeService;
-    private PostBookmarkServiceInterface $bookmarkService;
-
-    public function __construct(
-        PostStoreServiceInterface $storeService,
-        PostUpdateServiceInterface $updateService,
-        PostDeleteServiceInterface $deleteService,
-        PostLikeServiceInterface $likeService,
-        PostBookmarkServiceInterface $bookmarkService
-    ) {
-        $this->storeService = $storeService;
-        $this->updateService = $updateService;
-        $this->deleteService = $deleteService;
-        $this->likeService = $likeService;
-        $this->bookmarkService = $bookmarkService;
-    }
-
-    public function index(): View
-    {
-        $posts = Post::with('users', 'comments.users', 'likes')->latest()->get();
-        return view('home', compact('posts'));
-    }
+    public function __construct(private readonly MediaStore $media) {}
 
     public function store(StorePostRequest $request): RedirectResponse
     {
-        $this->storeService->store($request->validated());
+        $post = new Post(['content' => $request->validated('content'), 'type' => $request->postType()]);
+        $post->user()->associate($request->user());
 
-        $route = $request->input('source_page') === 'profile' ? 'profile' : 'home';
-        return redirect()->route($route)->with('success', 'Post shared successfully!');
+        if ($request->hasFile('media')) {
+            $post->media_path = $this->media->store($request->file('media'), 'posts');
+        }
+
+        $post->save();
+
+        return back()->with('status', 'Gönderin paylaşıldı.');
     }
 
-    public function edit(int $postId): View
+    public function show(Request $request, Post $post): View
     {
-        $post = Post::findOrFail($postId);
-        return view('profile.post_edit', compact('post'));
+        $post = Post::query()->forFeed($request->user())->whereKey($post->id)->firstOrFail();
+        $comments = $post->comments()->with('user.audienceRoles')->oldest()->oldest('id')->get();
+
+        return view('posts.show', compact('post', 'comments'));
+    }
+
+    public function edit(Post $post): View
+    {
+        $this->authorize('update', $post);
+
+        return view('posts.edit', compact('post'));
     }
 
     public function update(UpdatePostRequest $request, Post $post): RedirectResponse
     {
-        $this->updateService->update($post, $request->validated());
-        return redirect()->route('home')->with('success', 'Post başarıyla güncellendi.');
+        $post->content = $request->validated('content');
+
+        if ($request->hasFile('media')) {
+            $post->media_path = $this->media->replace($post->media_path, $request->file('media'), 'posts');
+        } elseif ($request->boolean('remove_media')) {
+            $this->media->delete($post->media_path);
+            $post->media_path = null;
+        }
+
+        $post->save();
+
+        return redirect()->route('posts.show', $post)->with('status', 'Gönderi güncellendi.');
     }
 
     public function destroy(Post $post): RedirectResponse
     {
-        $this->deleteService->delete($post);
-        return redirect()->route('home')->with('success', 'Post başarıyla silindi.');
-    }
+        $this->authorize('delete', $post);
 
-    public function toggleBookmark(User $user, Post $post): JsonResponse
-    {
-        $bookmarked = $this->bookmarkService->toggleBookmark($user, $post);
-        return response()->json(['bookmarked' => $bookmarked]);
-    }
+        $this->media->delete($post->media_path);
+        $post->delete();
 
-    public function like(int $postId): JsonResponse
-    {
-        $result = $this->likeService->toggleLike($postId);
-        return response()->json([
-            'status' => 'success',
-            'like_count' => $result['like_count'],
-            'liked' => $result['liked'],
-        ]);
+        return redirect()->route('feed')->with('status', 'Gönderi silindi.');
     }
 }

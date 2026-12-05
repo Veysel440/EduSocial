@@ -31,8 +31,10 @@ class AppServiceProvider extends ServiceProvider
     private function defineGates(): void
     {
         Gate::define('access-admin', fn (User $user) => $user->isStaff());
-        Gate::define('moderate-content', fn (User $user) => $user->isStaff());
-        Gate::define('manage-users', fn (User $user) => $user->staff_role === StaffRole::Admin);
+        // Yönetim girişi 2FA'sız personele de açık: ara katman onu kurulum sayfasına yönlendirir.
+        // Asıl yetkiler ise onaylanmış 2FA olmadan işlemez (M47).
+        Gate::define('moderate-content', fn (User $user) => $user->isStaff() && $user->meetsStaffSecurity());
+        Gate::define('manage-users', fn (User $user) => $user->staff_role === StaffRole::Admin && $user->meetsStaffSecurity());
     }
 
     private function defineRateLimits(): void

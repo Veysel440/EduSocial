@@ -12,7 +12,7 @@ class PostPolicy
     public function create(User $user, PostType $type = PostType::Note): bool
     {
         // Duyuru yalnız doğrulanmış eğitimci veya yönetici tarafından açılır; kayıt formundaki rol yetmez.
-        return $type !== PostType::Announcement || $user->isVerifiedEducator() || $user->isAdmin();
+        return $type !== PostType::Announcement || $user->isVerifiedEducator() || $user->can('manage-users');
     }
 
     public function update(User $user, Post $post): bool
@@ -29,16 +29,16 @@ class PostPolicy
         if ($post->user_id !== $user->id && $user->isBlockedWith($post->user)) {
             return Response::denyAsNotFound();
         }
-        if ($post->isHidden() && $post->user_id !== $user->id && ! $user->isStaff()) {
+        if ($post->isHidden() && $post->user_id !== $user->id && ! $user->can('moderate-content')) {
             return Response::denyAsNotFound();
         }
 
         return Response::allow();
     }
 
-    /** Sahibi siler; moderatör ve yönetici moderasyon için kaldırabilir. */
+    /** Sahibi siler; moderatör ve yönetici (2FA açıkken, M47) moderasyon için kaldırabilir. */
     public function delete(User $user, Post $post): bool
     {
-        return $post->user_id === $user->id || $user->isStaff();
+        return $post->user_id === $user->id || $user->can('moderate-content');
     }
 }

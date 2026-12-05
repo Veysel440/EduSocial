@@ -16,6 +16,7 @@ return [
     'lowercase_usernames' => true,
     'limiters' => [
         'login' => 'login',
+        'two-factor' => 'two-factor',
         'passkeys' => null,
     ],
     'paths' => [
@@ -78,6 +79,8 @@ return [
         Features::registration(),
         Features::resetPasswords(),
         Features::updatePasswords(),
-        // Sonraki sprint: emailVerification() ve personel için zorunlu twoFactorAuthentication()
+        Features::emailVerification(),
+        // Kurulum ancak uygulamadan alınan ilk kodla onaylanınca etkinleşir; aç/kapat parola onayı ister.
+        Features::twoFactorAuthentication(['confirm' => true, 'confirmPassword' => true]),
     ],
 ];

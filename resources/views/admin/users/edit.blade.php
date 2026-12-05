@@ -24,7 +24,11 @@
         @elseif ($edu)
             <p class="flex items-center gap-2 text-[14px] text-success"><x-ui.icon name="shield" :size="16" /> {{ $edu->verified_at->translatedFormat('j F Y') }} tarihinde doğrulandı.</p>
         @endif
-        <x-ui.field label="Yetki rolü" name="staff_role" hint="Moderatör içerik kaldırabilir; yönetici kullanıcıları da yönetir.">
+        <p class="flex flex-wrap items-center gap-2 text-[14px]">
+            @if ($user->email_verified_at)<x-ui.badge tone="brand" icon="mail">E-posta doğrulandı</x-ui.badge>@else<x-ui.badge tone="outline" icon="mail">E-posta doğrulanmadı</x-ui.badge>@endif
+            @if ($user->two_factor_confirmed_at)<x-ui.badge tone="brand" icon="shield">İki adımlı doğrulama açık</x-ui.badge>@else<x-ui.badge tone="outline" icon="shield">İki adımlı doğrulama kapalı</x-ui.badge>@endif
+        </p>
+        <x-ui.field label="Yetki rolü" name="staff_role" hint="Moderatör içerik kaldırabilir; yönetici kullanıcıları da yönetir. Personel yetkileri yalnız iki adımlı doğrulama açıkken çalışır.">
             <x-ui.select name="staff_role" :value="$user->staff_role->value" :options="collect(\App\Enums\StaffRole::cases())->mapWithKeys(fn ($r) => [$r->value => $r->label()])->all()" />
         </x-ui.field>
         <div class="flex justify-between gap-2 border-t border-rule pt-4">

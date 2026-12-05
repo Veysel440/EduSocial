@@ -50,7 +50,7 @@ Herd kullanıyorsanız site `http://edusocial.test` adresinden de açılır.
 
 | E-posta | Rol |
 | --- | --- |
-| admin@edusocial.test | Yönetici + doğrulanmış eğitimci |
+| admin@edusocial.test | Yönetici + doğrulanmış eğitimci (2FA kapalı gelir; yönetim önce kurulum ister) |
 | ogretmen@edusocial.test | Eğitimci (doğrulanmamış: duyuru paylaşamaz) |
 | ogrenci@edusocial.test | Öğrenci Ece Kaya (öğrencilerle ve onaylı velisiyle mesajlaşabilir) |
 | mezun@edusocial.test | Mezun |
@@ -77,6 +77,12 @@ Herd kullanıyorsanız site `http://edusocial.test` adresinden de açılır.
 2. Veli kendi veli hesabıyla `/aile` sayfasında kodu ve yakınlığını girer; bağ okul onayına düşer, öğrenciye bildirim gider. Kod denemesi dakikada 5 ile sınırlıdır.
 3. Yönetici `/yonetim/aile-baglari` ekranında onaylar veya reddeder. Onaylı bağ yalnız bu veli ile bu öğrenci arasında bire bir mesajı açar; engelleme yine önce gelir.
 4. Öğrenci, veli veya yönetici bağı her an kaldırabilir. Tüm adımlar denetim kaydına yazılır. Bir öğrenciye en çok 4 veli bağlanabilir.
+
+## Hesap güvenliği
+
+- **E-posta doğrulama**: doğrulanmamış hesap yalnız `/email/verify` ekranını görür. Yerelde e-postalar `storage/logs/laravel.log` dosyasına yazılır (`MAIL_MAILER=log`).
+- **İki adımlı doğrulama** (`/profil/guvenlik`, parola onayı ister): QR veya kurulum anahtarı, onay kodu, tek kullanımlık kurtarma kodları.
+- **Personel için zorunlu**: moderatör ve yönetici, 2FA açılana kadar yönetim ekranlarına ve moderasyon yetkilerine erişemez. Yerelde denemek için `.env` içinde `STAFF_TWO_FACTOR_REQUIRED=false` (production'da etkisizdir).
 
 ## Kontroller
 

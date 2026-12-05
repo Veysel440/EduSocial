@@ -59,9 +59,15 @@ class PlatformTest extends TestCase
             $res = $this->actingAs($admin)->get($url);
             $this->assertContains($res->getStatusCode(), [200, 403], $url);
         }
-        foreach (['/yonetim', '/yonetim/kullanicilar', "/yonetim/kullanicilar/{$student->id}", '/yonetim/gonderiler', '/yonetim/yorumlar'] as $url) {
+        // Demo yöneticisinde 2FA kapalı gelir: yönetim önce kuruluma yönlendirir (M47).
+        $this->actingAs($admin)->get('/yonetim')->assertRedirect('/profil/guvenlik');
+        $this->actingAs($admin)->withSession(['auth.password_confirmed_at' => time()])->get('/profil/guvenlik')->assertOk()->assertSee('Kurulumu başlat');
+
+        $admin->forceFill(['two_factor_secret' => encrypt('JBSWY3DPEHPK3PXP'), 'two_factor_confirmed_at' => now()])->save();
+        foreach (['/yonetim', '/yonetim/kullanicilar', "/yonetim/kullanicilar/{$student->id}", '/yonetim/gonderiler', '/yonetim/yorumlar', '/yonetim/sikayetler', '/yonetim/aile-baglari', '/yonetim/kayitlar'] as $url) {
             $this->actingAs($admin)->get($url)->assertOk();
         }
+        $this->actingAs($student)->get('/aile')->assertOk()->assertSee('Ayşe Kaya');
         $this->actingAs($student)->get('/akis')->assertOk()->assertSee('Türev');
     }
 }

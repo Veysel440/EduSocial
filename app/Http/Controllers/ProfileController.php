@@ -17,7 +17,7 @@ class ProfileController extends Controller
         $viewer = $request->user();
 
         // Beni engelleyen kişinin profili bana yokmuş gibi görünür; personel moderasyon için görebilir.
-        abort_if(! $viewer->is($user) && ! $viewer->isStaff() && $user->hasBlocked($viewer), 404);
+        abort_if(! $viewer->is($user) && ! $viewer->can('moderate-content') && $user->hasBlocked($viewer), 404);
 
         $user->load('audienceRoles')->loadCount('posts');
         $iBlocked = ! $viewer->is($user) && $viewer->hasBlocked($user);
@@ -41,7 +41,19 @@ class ProfileController extends Controller
             $user->profile_picture = $media->replace($user->profile_picture, $request->file('profile_picture'), 'avatars');
         }
 
+        // Yeni adres kanıtlanana kadar hesap doğrulanmamış sayılır (M48).
+        $emailChanged = $user->isDirty('email');
+        if ($emailChanged) {
+            $user->email_verified_at = null;
+        }
+
         $user->save();
+
+        if ($emailChanged) {
+            $user->sendEmailVerificationNotification();
+
+            return redirect()->route('verification.notice')->with('status', 'verification-link-sent');
+        }
 
         return redirect()->route('profile.show', $user)->with('status', 'Profilin güncellendi.');
     }

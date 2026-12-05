@@ -62,6 +62,15 @@ Herd kullanıyorsanız site `http://edusocial.test` adresinden de açılır.
 - **Personel rolü** (`users.staff_role`): yok, moderatör, yönetici. Kayıt formundan atanamaz.
 - Yetenekler adlandırılmış Gate'lerdir: `access-admin`, `moderate-content`, `manage-users`. Gönderi, yorum ve mesaj kuralları Policy sınıflarındadır.
 
+## Güvenlik ve moderasyon
+
+- **Engelleme** (`/profil/{kişi}` → Engelle): iki yönlü; taraflar birbirinin içeriğini görmez, yorum, beğeni ve mesaj kapanır. Liste: `/profil/engellenenler`.
+- **Şikâyet**: gönderi, yorum, kişi ve gelen mesaj bildirilebilir. Çocuk güvenliği ve kendine zarar bildirimleri kuyrukta en üste çıkar.
+- **Otomatik gizleme**: 3 farklı kişiden şikâyet alan içerik moderatör kararına kadar gizlenir (`MODERATION_AUTO_HIDE_THRESHOLD`).
+- **Moderasyon kuyruğu** (`/yonetim/sikayetler`): şikâyetler içerik başına vakada toplanır; karar bildirenlere iletilir.
+- **Askıya alma** (yönetici): kullanıcı düzenleme ekranından veya kişi vakasından.
+- **Denetim kaydı** (`/yonetim/kayitlar`, yalnız yönetici): değiştirilemez; rol, kaldırma, karar ve askı eylemlerini tutar.
+
 ## Kontroller
 
 ```powershell

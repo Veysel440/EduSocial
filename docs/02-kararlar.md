@@ -54,11 +54,24 @@ Uygulama gerçek öğrencilere açılmadan önce bu konular yeniden değerlendir
 ## Sonraki sprint (lansman engelleyiciler dahil)
 
 - Veli–öğrenci bağı (`guardian_links`), yaş kategorisi ve doğrulama
-- Şikâyet, engelleme, moderasyon vakaları, audit log
+- ~~Şikâyet, engelleme, moderasyon vakaları, audit log~~ — tamamlandı (`feature/moderasyon`, aşağıya bakın)
 - Fortify 2FA (personel için zorunlu), e-posta doğrulama
 - Livewire 4 (akış, gönderi oluşturma, yorum, yönetim tabloları)
 - Bütün ekranların Defter 2.0 ile yeniden tasarımı, Kara Tahta modunun ekran ekran doğrulanması
 - KVKK: aydınlatma metni, veri dışa aktarma, hesap silme
+
+## Moderasyon katmanı (tamamlandı)
+
+| No | Karar |
+| --- | --- |
+| M33 | Engelleme iki yönlüdür ve karşı tarafa açıklanmaz: gönderi, yorum ve profil 404 döner; yorum, beğeni, defter ve mesaj kapanır; kişi aramasında görünmez |
+| M34 | Şikâyet konuları: gönderi, yorum, kişi, mesaj. Mesajı yalnız alıcısı bildirir ve moderatör yalnız o mesajın metnini görür. Kendi içeriği bildirilemez, aynı şey iki kez bildirilemez |
+| M35 | Öncelik gerekçeden gelir: çocuk güvenliği ve kendine zarar = acil (2), taciz/nefret/cinsel/mahremiyet = yüksek (1). Acil bildirimde kullanıcıya 112 yönlendirmesi gösterilir |
+| M36 | 3 farklı kişiden açık şikâyet alan gönderi veya yorum moderatör kararına kadar otomatik gizlenir (`MODERATION_AUTO_HIDE_THRESHOLD`); sahibi ve personel görmeye devam eder |
+| M37 | Şikâyetler içerik başına vakada toplanır; tek karar bütün açık şikâyetleri kapatır: içeriği kaldır, ihlal yok (gizliyse geri aç) veya hesabı askıya al (yalnız yönetici, yalnız kişi vakasında) |
+| M38 | Bildirene sonuç bildirilir; kararı veren moderatör ve bildiren kişi karşı tarafa açıklanmaz. Şikâyet anındaki metin (snapshot) kanıt olarak saklanır |
+| M39 | Askıya alınan hesap giriş yapamaz, açık oturumu bir sonraki istekte kapanır; personel ve kişinin kendisi askıya alınamaz. Askı mesajı yalnız parola doğruysa gösterilir |
+| M40 | Denetim kaydı (`audit_logs`) yalnız eklenir; model güncelleme ve silmeyi reddeder. Rol değişikliği (önce/sonra), personelin içerik kaldırması, vaka kararları, askı ve hesap silme kaydedilir; sahibin kendi silmesi kaydedilmez |
 
 ## Ölçülebilir kabul kriterleri (bu sprint)
 

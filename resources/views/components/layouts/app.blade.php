@@ -76,6 +76,7 @@
         @endforeach
     </nav>
 
+    <x-layouts.report-dialog />
     <x-layouts.toaster />
 </body>
 </html>

@@ -21,6 +21,9 @@
                         'post_liked' => ['heart', 'gönderini beğendi.'],
                         'post_commented' => ['comment', 'gönderine yorum yaptı.'],
                         'message_received' => ['mail', 'sana mesaj gönderdi.'],
+                        'report_reviewed' => ['shield', (($d['outcome'] ?? '') === 'action_taken')
+                            ? 'Bildirdiğin '.(\App\Enums\ReportSubject::tryFrom($d['reported'] ?? '')?->label() ?? 'içerik').' incelendi ve gerekli işlem yapıldı. Teşekkürler.'
+                            : 'Bildirdiğin '.(\App\Enums\ReportSubject::tryFrom($d['reported'] ?? '')?->label() ?? 'içerik').' incelendi; topluluk kurallarına aykırı bulunmadı.'],
                         default => ['bell', $d['text'] ?? 'Bildirim'],
                     };
                 @endphp

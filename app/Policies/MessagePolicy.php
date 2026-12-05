@@ -21,6 +21,11 @@ class MessagePolicy
             return Response::deny('Kendinize mesaj gönderemezsiniz.');
         }
 
+        // Kimin kimi engellediği açıklanmaz.
+        if ($sender->isBlockedWith($recipient)) {
+            return Response::deny('Bu kişiyle mesajlaşamazsın.');
+        }
+
         $senderIsStudent = $sender->hasAudienceRole(AudienceRole::Student);
         $recipientIsStudent = $recipient->hasAudienceRole(AudienceRole::Student);
 

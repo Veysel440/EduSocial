@@ -21,7 +21,7 @@ class ExploreController extends Controller
             ->cursorPaginate(20)
             ->withQueryString();
 
-        $people = $q === '' ? collect() : $this->searchPeople($q)->limit(8)->get();
+        $people = $q === '' ? collect() : $this->searchPeople($q, $request->user())->limit(8)->get();
 
         return view('explore.index', compact('q', 'posts', 'people'));
     }
@@ -36,7 +36,7 @@ class ExploreController extends Controller
             return response()->json([]);
         }
 
-        $users = $this->searchPeople($q)->whereKeyNot($request->user()->id)->limit(10)->get();
+        $users = $this->searchPeople($q, $request->user())->whereKeyNot($request->user()->id)->limit(10)->get();
 
         return response()->json($users->map(fn (User $u) => [
             'id' => $u->id,
@@ -48,9 +48,10 @@ class ExploreController extends Controller
     }
 
     /** @return Builder<User> */
-    private function searchPeople(string $q): Builder
+    private function searchPeople(string $q, User $viewer): Builder
     {
         return User::query()
+            ->whereNotIn('id', $viewer->blockRelationIds())
             ->select(['id', 'name', 'profile_picture', 'class_or_department'])
             ->with('audienceRoles')
             ->where('name', 'like', '%'.$this->escapeLike($q).'%')

@@ -14,11 +14,17 @@ class ProfileController extends Controller
 {
     public function show(Request $request, User $user): View
     {
+        $viewer = $request->user();
+
+        // Beni engelleyen kişinin profili bana yokmuş gibi görünür; personel moderasyon için görebilir.
+        abort_if(! $viewer->is($user) && ! $viewer->isStaff() && $user->hasBlocked($viewer), 404);
+
         $user->load('audienceRoles')->loadCount('posts');
+        $iBlocked = ! $viewer->is($user) && $viewer->hasBlocked($user);
 
-        $posts = Post::query()->forFeed($request->user())->whereBelongsTo($user)->cursorPaginate(20);
+        $posts = Post::query()->forFeed($viewer)->whereBelongsTo($user)->cursorPaginate(20);
 
-        return view('profile.show', compact('user', 'posts'));
+        return view('profile.show', compact('user', 'posts', 'iBlocked'));
     }
 
     public function edit(Request $request): View

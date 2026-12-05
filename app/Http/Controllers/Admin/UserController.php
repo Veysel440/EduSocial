@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\Moderation\SuspendUser;
 use App\Enums\AudienceRole;
 use App\Enums\StaffRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpdateUserRequest;
+use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -46,6 +48,11 @@ class UserController extends Controller
             return back()->withErrors(['staff_role' => 'Son yöneticinin yetkisi kaldırılamaz.']);
         }
 
+        $before = [
+            'staff_role' => $user->staff_role->value,
+            'audience_roles' => $user->audienceRoles()->orderBy('role')->get()->map(fn ($m) => $m->role->value.($m->verified_at ? '' : ':unverified'))->all(),
+        ];
+
         DB::transaction(function () use ($request, $user, $newRole) {
             $user->staff_role = $newRole;
             $user->save();
@@ -66,7 +73,34 @@ class UserController extends Controller
             }
         });
 
+        $after = [
+            'staff_role' => $user->staff_role->value,
+            'audience_roles' => $user->audienceRoles()->orderBy('role')->get()->map(fn ($m) => $m->role->value.($m->verified_at ? '' : ':unverified'))->all(),
+        ];
+        if ($before !== $after) {
+            AuditLog::record('user.roles_changed', $user, ['before' => $before, 'after' => $after]);
+        }
+
         return redirect()->route('admin.users.index')->with('status', "{$user->name} güncellendi.");
+    }
+
+    public function suspend(Request $request, User $user, SuspendUser $action): RedirectResponse
+    {
+        Gate::authorize('manage-users');
+
+        $data = $request->validate(['suspension_reason' => ['required', 'string', 'max:500']], [], ['suspension_reason' => 'askıya alma gerekçesi']);
+        $action->handle($request->user(), $user, $data['suspension_reason']);
+
+        return back()->with('status', "{$user->name} askıya alındı.");
+    }
+
+    public function unsuspend(User $user, SuspendUser $action): RedirectResponse
+    {
+        Gate::authorize('manage-users');
+
+        $action->lift($user);
+
+        return back()->with('status', "{$user->name} için askı kaldırıldı.");
     }
 
     public function destroy(Request $request, User $user): RedirectResponse
@@ -77,6 +111,7 @@ class UserController extends Controller
             return back()->withErrors(['user' => 'Kendi hesabınızı veya bir yöneticiyi buradan silemezsiniz.']);
         }
 
+        AuditLog::record('user.deleted', $user, ['email_hash' => hash('sha256', $user->email)]);
         $user->delete();
 
         return redirect()->route('admin.users.index')->with('status', 'Hesap silindi.');

@@ -96,6 +96,31 @@ Alpine.data('theme', () => ({
     },
 }));
 
+/**
+ * Global şikâyet penceresi. Butonlar `report` olayıyla { type, id, label } gönderir.
+ * Sunucu doğrulaması başarısız olursa sayfa eski değerlerle (reopen) pencereyi yeniden açar.
+ */
+Alpine.data('reportDialog', (reopen) => ({
+    type: reopen?.type ?? '',
+    id: reopen?.id ?? 0,
+    label: { post: 'gönderi', comment: 'yorum', user: 'kişi', message: 'mesaj' }[reopen?.type] ?? 'içerik',
+    reason: reopen?.reason ?? '',
+    details: reopen?.details ?? '',
+    opener: null,
+    init() {
+        if (reopen) this.$nextTick(() => this.$refs.dialog.showModal());
+    },
+    open({ type, id, label }) {
+        this.opener = document.activeElement;
+        Object.assign(this, { type, id, label, reason: '', details: '' });
+        this.$refs.dialog.showModal();
+    },
+    close() {
+        this.$refs.dialog.close();
+        this.opener?.focus?.();
+    },
+}));
+
 Alpine.data('toaster', () => ({
     items: [],
     push({ message, tone = 'ink' }) {

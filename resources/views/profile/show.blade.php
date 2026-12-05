@@ -7,7 +7,21 @@
                 @if (auth()->user()->is($user))
                     <x-ui.button variant="secondary" size="sm" :href="route('profile.edit')" icon="settings">Profili düzenle</x-ui.button>
                 @else
-                    <x-ui.button variant="secondary" size="sm" :href="route('messages.index', ['kisi' => $user->id])" icon="mail">Mesaj</x-ui.button>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        @unless ($iBlocked)
+                            <x-ui.button variant="secondary" size="sm" :href="route('messages.index', ['kisi' => $user->id])" icon="mail">Mesaj</x-ui.button>
+                        @endunless
+                        <x-social.report-button type="user" :id="$user->id" />
+                        @if ($iBlocked)
+                            <form method="POST" action="{{ route('blocks.destroy', $user) }}">@csrf @method('DELETE')
+                                <x-ui.button variant="secondary" size="sm" icon="ban">Engeli kaldır</x-ui.button>
+                            </form>
+                        @else
+                            <form method="POST" action="{{ route('blocks.store', $user) }}" onsubmit="return confirm('{{ e($user->name) }} engellensin mi? Birbirinizin gönderilerini görmeyecek ve mesajlaşamayacaksınız. Karşı tarafa bildirim gitmez.')">@csrf @method('PUT')
+                                <x-ui.button variant="danger-ghost" size="sm" icon="ban">Engelle</x-ui.button>
+                            </form>
+                        @endif
+                    </div>
                 @endif
             </div>
             <h1 class="font-display mt-4 text-[30px] leading-tight font-semibold">{{ $user->name }}</h1>
@@ -24,6 +38,10 @@
         </div>
     </section>
 
-    <h2 class="eyebrow mb-3">Gönderiler</h2>
-    <x-social.feed-list :posts="$posts" empty="Henüz gönderi yok." />
+    @if ($iBlocked)
+        <x-ui.empty title="Bu kişiyi engelledin" icon="ban" note="Engeli kaldırdığında gönderileri yeniden görünür.">Birbirinizin gönderilerini görmüyor, yorum yapamıyor ve mesajlaşamıyorsunuz.</x-ui.empty>
+    @else
+        <h2 class="eyebrow mb-3">Gönderiler</h2>
+        <x-social.feed-list :posts="$posts" empty="Henüz gönderi yok." />
+    @endif
 </x-layouts.app>
